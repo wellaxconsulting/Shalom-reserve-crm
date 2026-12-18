@@ -460,7 +460,8 @@ def serialize_booking_for_customer_token(conn, token: str) -> Dict[str, Any]:
     return b
 
 
-def create_public_ride_request(conn, data: Dict[str, Any]) -> Dict[str, Any]:
+def create_public_ride_request(conn, data: Dict[str, Any], base_url: Optional[str] = None) -> Dict[str, Any]:
+    origin = (base_url or Settings.APP_BASE_URL).rstrip("/")
     name, email, phone = _validate_contact_basics(data)
     settings = get_business_settings(conn)
     tz_name = settings["timezone"]
@@ -633,7 +634,7 @@ def create_public_ride_request(conn, data: Dict[str, Any]) -> Dict[str, Any]:
         email_res = send_email_notification(
             email,
             f"Ride Request Received — {ref_code}",
-            f"Thank you {name}. Your ride request {ref_code} was received. View status: {Settings.APP_BASE_URL}/booking/{portal_token}",
+            f"Thank you {name}. Your ride request {ref_code} was received. View status: {origin}/booking/{portal_token}",
         )
         conn.execute(
             """INSERT INTO communications (booking_id, contact_id, channel, direction, subject, body, delivery_status, provider_message_id, created_at)
@@ -702,7 +703,8 @@ def create_public_ride_request(conn, data: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def create_public_music_request(conn, data: Dict[str, Any]) -> Dict[str, Any]:
+def create_public_music_request(conn, data: Dict[str, Any], base_url: Optional[str] = None) -> Dict[str, Any]:
+    origin = (base_url or Settings.APP_BASE_URL).rstrip("/")
     name, email, phone = _validate_contact_basics(data)
     settings = get_business_settings(conn)
     tz_name = settings["timezone"]
@@ -837,7 +839,7 @@ def create_public_music_request(conn, data: Dict[str, Any]) -> Dict[str, Any]:
         email_res = send_email_notification(
             email,
             f"Music Booking Inquiry Received — {ref_code}",
-            f"Thank you {name}. Your music booking inquiry {ref_code} for {instrument.replace('_', ' ')} at {venue_name} was received. View status: {Settings.APP_BASE_URL}/booking/{portal_token}",
+            f"Thank you {name}. Your music booking inquiry {ref_code} for {instrument.replace('_', ' ')} at {venue_name} was received. View status: {origin}/booking/{portal_token}",
         )
         conn.execute(
             """INSERT INTO communications (booking_id, contact_id, channel, direction, subject, body, delivery_status, provider_message_id, created_at)
@@ -1446,7 +1448,7 @@ def process_stripe_webhook(conn, payload_bytes: bytes, sig_header: str) -> Dict[
     return {"received": True, "duplicate_ignored": False, "event_id": event_id, "event_type": event_type}
 
 
-def create_owner_quick_action_link(conn, booking_id: int, actor: Dict[str, Any], ttl_hours: int = 24) -> Dict[str, Any]:
+def create_owner_quick_action_link(conn, booking_id: int, actor: Dict[str, Any], ttl_hours: int = 24, base_url: Optional[str] = None) -> Dict[str, Any]:
     row = conn.execute("SELECT id, reference_code FROM bookings WHERE id = ?", (booking_id,)).fetchone()
     if not row:
         raise ServiceError("Booking not found.", 404)
@@ -1459,7 +1461,8 @@ def create_owner_quick_action_link(conn, booking_id: int, actor: Dict[str, Any],
            VALUES (?, ?, 'accept,decline', ?, ?)""",
         (booking_id, tok_hash, exp_iso, now_iso),
     )
-    url = f"{Settings.APP_BASE_URL}/quick-action/{raw_token}"
+    origin = (base_url or Settings.APP_BASE_URL).rstrip("/")
+    url = f"{origin}/quick-action/{raw_token}"
     # Optionally attempt SMS to owner phone if Twilio is connected (honest status!)
     settings = get_business_settings(conn)
     sms_res = send_sms_notification(

@@ -45,7 +45,16 @@ def run_migrations(db_path: Optional[Path] = None) -> None:
 
 
 def seed_demo_data(db_path: Optional[Path] = None) -> None:
-    """Idempotently seed clearly labeled demo users, settings, templates, portfolio, and sample bookings."""
+    """
+    Initialize database records safely by environment:
+    - Production (APP_ENV=production): ZERO sample customers, ZERO sample bookings, ZERO public demo passwords.
+      Provisions clean business settings, starter templates/portfolio, and a single Super Admin from env vars.
+    - Development / Test: Seeds clearly labeled demo accounts, contacts, and sample bookings.
+    """
+    if Settings.APP_ENV == "production":
+        _bootstrap_production_data(db_path)
+        return
+
     conn = get_connection(db_path)
     try:
         now_iso = utc_now_iso()
@@ -607,6 +616,103 @@ def seed_demo_data(db_path: Optional[Path] = None) -> None:
                    VALUES ('booking', ?, 'seeded_demo', ?, 'System Demo Seed', ?, ?)""",
                 (bid, owner_id, json.dumps({"reference_code": ref, "sample": True}), now_iso),
             )
+
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+
+
+def _bootstrap_production_data(db_path: Optional[Path] = None) -> None:
+    """Production bootstrap: clean settings + env-configured Super Admin ONLY (zero sample customers or demo passwords)."""
+    import os
+    import secrets as _secrets
+
+    conn = get_connection(db_path)
+    try:
+        now_iso = utc_now_iso()
+        conn.execute("BEGIN IMMEDIATE")
+
+        # 1. Provision initial Super Admin if no super_admin/owner exists
+        existing_admin = conn.execute(
+            "SELECT id FROM users WHERE role IN ('super_admin', 'owner') LIMIT 1"
+        ).fetchone()
+        if not existing_admin:
+            admin_email = normalize_email(os.environ.get("BOOTSTRAP_ADMIN_EMAIL") or "srdanielclermond@gmail.com")
+            admin_pw = (os.environ.get("BOOTSTRAP_ADMIN_PASSWORD") or "").strip()
+            generated = False
+            if len(admin_pw) < 10:
+                admin_pw = _secrets.token_urlsafe(16)
+                generated = True
+            conn.execute(
+                """INSERT INTO users (email, password_hash, full_name, role, phone, is_active, created_at)
+                   VALUES (?, ?, 'Daniel Clermond (Super Admin)', 'super_admin', '(516) 673-3557', 1, ?)""",
+                (admin_email, hash_password(admin_pw), now_iso),
+            )
+            if generated:
+                print(
+                    f"[BOOTSTRAP] Created initial Super Admin ({admin_email}) with one-time generated password: {admin_pw}\n"
+                    "[BOOTSTRAP] Sign in and rotate this password immediately, or set BOOTSTRAP_ADMIN_PASSWORD before first boot."
+                )
+            else:
+                print(f"[BOOTSTRAP] Initialized Super Admin account: {admin_email}")
+
+        # 2. Ensure clean production business_settings exist (no sample notice banner)
+        if not conn.execute("SELECT 1 FROM business_settings WHERE id = 1").fetchone():
+            social_json = json.dumps({"instagram": "", "youtube": "", "spotify": "", "linkedin": "", "website": ""})
+            conn.execute(
+                """INSERT INTO business_settings (
+                    id, company_name, artist_name, tagline_car, tagline_music,
+                    logo_light_url, logo_dark_url, artist_logo_url,
+                    phone_car, phone_music, email_car, email_music,
+                    service_area, business_hours, timezone, social_links_json,
+                    instant_ride_confirmation,
+                    default_ride_buffer_min, default_ride_duration_min,
+                    default_music_travel_min, default_music_setup_min,
+                    default_music_soundcheck_min, default_music_loadout_min,
+                    epk_headline, epk_bio, epk_location, epk_press_photo_url,
+                    epk_stage_rider_summary, black_car_domain, artist_domain,
+                    is_sample_content, updated_at
+                ) VALUES (
+                    1, 'Shalom Reserve', 'Daniel Clermond',
+                    'Private Black Car & Executive Chauffeur Service',
+                    'Multi-Instrumentalist — Keyboards • Bass Guitar • Lead Guitar • Drums',
+                    '/assets/brand/shalom-reserve-light.png',
+                    '/assets/brand/shalom-reserve-dark.jpg',
+                    '/assets/brand/shalom-reserve-dark.jpg',
+                    '(516) 673-3557', '(516) 673-3557',
+                    'srdanielclermond@gmail.com', 'srdanielclermond@gmail.com',
+                    'New York Tri-State Metro, Long Island & Major Airports (JFK, LGA, EWR)',
+                    '24/7 Chauffeur Dispatch by Reservation • Music Desk 9:00 AM – 9:00 PM',
+                    'America/New_York', ?, 0,
+                    30, 60, 45, 45, 30, 30,
+                    'Live & Studio Multi-Instrumentalist',
+                    'Versatile live and studio multi-instrumentalist performing on keyboards, bass guitar, lead guitar, and drums for weddings, corporate events, band substitutions, rehearsals, and studio sessions.',
+                    'New York / Long Island Metro',
+                    '/assets/portfolio/press-hero.svg',
+                    'Clean stage power, balanced DI/monitor mix, and 45-minute setup + 30-minute soundcheck window.',
+                    'shalomreserve.com', 'danielclermond.com', 0, ?
+                )""",
+                (social_json, now_iso),
+            )
+
+        # 3. Starter Quote Templates (pricing helpers only, zero customer data)
+        if conn.execute("SELECT COUNT(*) FROM quote_templates").fetchone()[0] == 0:
+            for name, btype, desc, dep_pct, items in [
+                ("Airport Executive Transfer", "ride", "One-way executive sedan airport pickup with flight tracking.", 25,
+                 [{"category": "base", "description": "Executive Black Car Transfer", "quantity": 1, "unit_price_cents": 14500}]),
+                ("Hourly Executive Chauffeur (3 Hr Min)", "ride", "Dedicated black car and chauffeur charter.", 30,
+                 [{"category": "hourly", "description": "Chauffeur Hourly Charter (3 hrs)", "quantity": 3, "unit_price_cents": 9500}]),
+                ("Live Music Set (3 Hours)", "music", "Live multi-instrumentalist performance including load-in and soundcheck.", 50,
+                 [{"category": "base", "description": "Live Multi-Instrumentalist Performance (3 hrs)", "quantity": 1, "unit_price_cents": 65000}]),
+            ]:
+                conn.execute(
+                    """INSERT INTO quote_templates (name, booking_type, description, default_deposit_pct, items_json, is_active, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, 1, ?, ?)""",
+                    (name, btype, desc, dep_pct, json.dumps(items), now_iso, now_iso),
+                )
 
         conn.execute("COMMIT")
     except Exception:

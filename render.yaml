@@ -24,6 +24,10 @@ services:
         value: https://shalomreserve.com https://www.shalomreserve.com https://danielclermond.com https://www.danielclermond.com
       - key: SESSION_SECRET
         generateValue: true
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        value: srdanielclermond@gmail.com
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
       - key: GOOGLE_CALENDAR_ID
         value: srdanielclermond@gmail.com
       - key: SMTP_HOST

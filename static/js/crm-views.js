@@ -4,6 +4,7 @@ import { openBookingDrawer } from "./crm-booking-drawer.js";
 // ==================== LOGIN VIEW ====================
 export function renderCrmLoginPage() {
   const s = state.bootstrap.settings;
+  const isProd = Boolean(state.bootstrap.is_production);
   return `
     <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(155deg,#0d0f12,#1d1a14)">
       <div class="card stack-md" style="width:min(500px,100%)">
@@ -16,16 +17,17 @@ export function renderCrmLoginPage() {
         <form id="crm-login-form" class="stack-md">
           <div class="field">
             <label for="login-email">Email</label>
-            <input class="input" type="email" id="login-email" name="email" required autocomplete="username" value="owner@shalomreserve.local" />
+            <input class="input" type="email" id="login-email" name="email" required autocomplete="username" placeholder="you@shalomreserve.com" value="${isProd ? "" : "owner@shalomreserve.local"}" />
           </div>
           <div class="field">
             <label for="login-password">Password</label>
-            <input class="input" type="password" id="login-password" name="password" required autocomplete="current-password" value="OwnerDemo!2026" />
+            <input class="input" type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Enter your password" value="${isProd ? "" : "OwnerDemo!2026"}" />
           </div>
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Sign In</button>
         </form>
+        ${isProd ? "" : `
         <div class="card-champagne stack-sm" style="font-size:12px">
-          <strong>Local Demo Accounts (Click to Autofill):</strong>
+          <strong>Local Demo Accounts (Development Only — Hidden in Production):</strong>
           <div class="row">
             <button type="button" class="btn btn-dark btn-sm" data-fill-login="owner@shalomreserve.local|OwnerDemo!2026">Super Admin</button>
             <button type="button" class="btn btn-outline btn-sm" data-fill-login="admin@shalomreserve.local|AdminDemo!2026">Admin</button>
@@ -34,9 +36,10 @@ export function renderCrmLoginPage() {
             <button type="button" class="btn btn-outline btn-sm" data-fill-login="elena.vance@example.com|RiderDemo!2026">Rider Portal (Elena)</button>
           </div>
         </div>
+        `}
         <div class="row-between" style="font-size:13px">
           <a href="/" data-nav="/">&larr; Shalom Reserve (Black Car)</a>
-          <a href="/artist" data-nav="/artist">Daniel Clermond (Music) &rarr;</a>
+          <a href="/artist" data-nav="/artist">${esc(s.artist_name)} (Music) &rarr;</a>
         </div>
       </div>
     </div>

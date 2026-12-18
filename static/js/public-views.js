@@ -1094,16 +1094,18 @@ export async function renderRiderPortalPage() {
           <form id="rider-signin-form" class="stack-md">
             <div class="field">
               <label for="rider-login-email">Email</label>
-              <input class="input" type="email" id="rider-login-email" required value="elena.vance@example.com" />
+              <input class="input" type="email" id="rider-login-email" required placeholder="you@example.com" value="${state.bootstrap.is_production ? "" : "elena.vance@example.com"}" />
             </div>
             <div class="field">
               <label for="rider-login-pw">Password</label>
-              <input class="input" type="password" id="rider-login-pw" required value="RiderDemo!2026" />
+              <input class="input" type="password" id="rider-login-pw" required placeholder="Enter your password" value="${state.bootstrap.is_production ? "" : "RiderDemo!2026"}" />
             </div>
             <button type="submit" class="btn btn-primary">Sign In to Rider Dashboard</button>
+            ${state.bootstrap.is_production ? "" : `
             <div class="card-champagne" style="padding:10px 12px;font-size:12px">
-              <strong>Demo Rider Account:</strong> <code>elena.vance@example.com</code> / <code>RiderDemo!2026</code>
+              <strong>Demo Rider Account (Dev Only):</strong> <code>elena.vance@example.com</code> / <code>RiderDemo!2026</code>
             </div>
+            `}
           </form>
 
           <form id="rider-register-form" class="stack-md" style="display:none">

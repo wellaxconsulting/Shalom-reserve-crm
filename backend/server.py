@@ -203,7 +203,24 @@ class AppHandler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         self._dispatch("DELETE")
 
+    def _public_origin(self) -> str:
+        host = (self.headers.get("Host") or "").strip()
+        if host:
+            scheme = "https" if self._is_https() else "http"
+            return f"{scheme}://{host}"
+        return Settings.APP_BASE_URL
+
     def _dispatch(self, method: str) -> None:
+        # Canonical www.shalomreserve.com -> https://shalomreserve.com redirect in production
+        req_host = (self.headers.get("Host") or "").split(":")[0].strip().lower()
+        if Settings.APP_ENV == "production" and req_host == "www.shalomreserve.com" and not self.path.startswith("/api/health"):
+            target = f"https://shalomreserve.com{self.path}"
+            self.send_response(301)
+            self.send_header("Location", target)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path.rstrip("/") or "/"
         qs = urllib.parse.parse_qs(parsed.query)
@@ -278,8 +295,10 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(
                     200,
                     {
+                        "is_production": Settings.APP_ENV == "production",
                         "active_site": active_site,
                         "request_host": req_host,
+                        "public_origin": self._public_origin(),
                         "settings": settings,
                         "portfolio": portfolio,
                         "capabilities": {
@@ -327,7 +346,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 )
                 if not allowed:
                     raise ServiceError("Too many booking submissions from this network. Please wait a few minutes and try again.", 429)
-                res = create_public_ride_request(conn, self._read_json())
+                res = create_public_ride_request(conn, self._read_json(), base_url=self._public_origin())
                 return self._send_json(201 if not res["duplicate_prevented"] else 200, res)
 
             # --- Public Music Booking Submission ---
@@ -340,7 +359,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 )
                 if not allowed:
                     raise ServiceError("Too many booking submissions from this network. Please wait a few minutes and try again.", 429)
-                res = create_public_music_request(conn, self._read_json())
+                res = create_public_music_request(conn, self._read_json(), base_url=self._public_origin())
                 return self._send_json(201 if not res["duplicate_prevented"] else 200, res)
 
             # --- Customer Secure Portal ---
@@ -638,7 +657,7 @@ class AppHandler(BaseHTTPRequestHandler):
             m = re.match(r"^/api/crm/bookings/(\d+)/quick-action-link$", path)
             if m and method == "POST":
                 user = self._require_auth(conn, owner_only=True, require_csrf=True)
-                res = create_owner_quick_action_link(conn, int(m.group(1)), user)
+                res = create_owner_quick_action_link(conn, int(m.group(1)), user, base_url=self._public_origin())
                 return self._send_json(201, res)
 
             # --- Booking Invoice HTML ---

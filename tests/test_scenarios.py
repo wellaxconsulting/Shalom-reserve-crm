@@ -563,6 +563,67 @@ class TestShalomReserveCRM(unittest.TestCase):
         st, _ = pub.request("POST", "/api/public/rider-lookup", {"reference_code": "SR-R-2026-1001", "email": "wrong@example.com"})
         self.assertEqual(st, 404)
 
+    def test_08_production_mode_no_demo_creds_no_sample_data_and_www_redirect(self):
+        """Scenario 8: APP_ENV=production boots with ZERO sample customers/bookings, rejects demo credentials, and redirects www.shalomreserve.com -> https://shalomreserve.com."""
+        prod_db = TEST_TMP / "prod_verify.db"
+        old_env = Settings.APP_ENV
+        old_db = Settings.SQLITE_DB_PATH
+        try:
+            Settings.APP_ENV = "production"
+            Settings.SQLITE_DB_PATH = prod_db
+            os.environ["BOOTSTRAP_ADMIN_EMAIL"] = "srdanielclermond@gmail.com"
+            os.environ["BOOTSTRAP_ADMIN_PASSWORD"] = "ProdSecure!2026Long"
+
+            from backend.db import run_migrations, seed_demo_data
+            run_migrations(prod_db)
+            seed_demo_data(prod_db)
+
+            prod_srv = create_server("127.0.0.1", 0)
+            ph, pp = prod_srv.server_address
+            prod_url = f"http://{ph}:{pp}"
+            pt = threading.Thread(target=prod_srv.serve_forever, daemon=True)
+            pt.start()
+            try:
+                pub = ApiClient(prod_url)
+                st, boot = pub.request("GET", "/api/public/bootstrap", headers={"Host": "shalomreserve.com", "X-Forwarded-Proto": "https"})
+                self.assertEqual(st, 200)
+                self.assertTrue(boot["is_production"])
+                self.assertFalse(boot["settings"]["is_sample_content"])
+                self.assertEqual(boot["public_origin"], "https://shalomreserve.com")
+
+                # Demo credentials MUST be rejected in production!
+                st, _ = pub.request("POST", "/api/auth/login", {"email": "owner@shalomreserve.local", "password": "OwnerDemo!2026"})
+                self.assertEqual(st, 401)
+                st, _ = pub.request("POST", "/api/auth/login", {"email": "elena.vance@example.com", "password": "RiderDemo!2026"})
+                self.assertEqual(st, 401)
+
+                # Bootstrap Super Admin works and sees ZERO sample customers & ZERO sample bookings!
+                adm = ApiClient(prod_url)
+                adm.login("srdanielclermond@gmail.com", "ProdSecure!2026Long")
+                st, bks = adm.request("GET", "/api/crm/bookings")
+                self.assertEqual(st, 200)
+                self.assertEqual(len(bks["bookings"]), 0, "Production DB must start with zero sample bookings!")
+                st, cts = adm.request("GET", "/api/crm/contacts")
+                self.assertEqual(st, 200)
+                self.assertEqual(len(cts["contacts"]), 0, "Production DB must start with zero sample contacts!")
+
+                # Canonical www.shalomreserve.com -> https://shalomreserve.com 301 redirect check
+                import http.client
+                hc = http.client.HTTPConnection(ph, pp, timeout=5)
+                hc.request("GET", "/book-ride", headers={"Host": "www.shalomreserve.com"})
+                r = hc.getresponse()
+                self.assertEqual(r.status, 301)
+                self.assertEqual(r.getheader("Location"), "https://shalomreserve.com/book-ride")
+                hc.close()
+            finally:
+                prod_srv.shutdown()
+                prod_srv.server_close()
+        finally:
+            Settings.APP_ENV = old_env
+            Settings.SQLITE_DB_PATH = old_db
+            os.environ.pop("BOOTSTRAP_ADMIN_EMAIL", None)
+            os.environ.pop("BOOTSTRAP_ADMIN_PASSWORD", None)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
