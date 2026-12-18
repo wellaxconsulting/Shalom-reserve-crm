@@ -1,0 +1,20 @@
+[Unit]
+Description=Shalom Reserve Black Car & Multi-Instrumentalist CRM
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/shalom-reserve-crm
+EnvironmentFile=/opt/shalom-reserve-crm/.env
+ExecStart=/usr/bin/python3 /opt/shalom-reserve-crm/app.py
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

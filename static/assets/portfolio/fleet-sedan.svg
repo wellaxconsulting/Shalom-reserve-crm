@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="EXECUTIVE BLACK CAR">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D0F12"/>
+      <stop offset="100%" stop-color="#1C1A16"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#C5A25D" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#C5A25D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#bg)"/>
+  <rect width="800" height="480" fill="url(#spot)"/>
+  <circle cx="620" cy="120" r="140" fill="none" stroke="#C5A25D" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="620" cy="120" r="95" fill="none" stroke="#C5A25D" stroke-opacity="0.22" stroke-width="1"/>
+  <path d="M120 310 Q400 260 680 310" fill="none" stroke="#C5A25D" stroke-opacity="0.38" stroke-width="2.5"/>
+  <rect x="44" y="42" width="168" height="28" rx="14" fill="rgba(255,255,255,0.08)" stroke="#C5A25D" stroke-opacity="0.45"/>
+  <text x="128" y="60" fill="#C5A25D" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" letter-spacing="1.6" text-anchor="middle">SAMPLE MEDIA</text>
+  <text x="48" y="370" fill="#F7F5F0" font-family="Georgia, serif" font-size="34" font-weight="600" letter-spacing="1.5">EXECUTIVE BLACK CAR</text>
+  <text x="48" y="408" fill="#D2CCC0" font-family="system-ui, -apple-system, sans-serif" font-size="16" letter-spacing="0.5">Chauffeured Luxury Sedan &amp; SUV Fleet</text>
+  <line x1="48" y1="432" x2="200" y2="432" stroke="#C5A25D" stroke-width="2"/>
+</svg>

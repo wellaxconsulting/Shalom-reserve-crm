@@ -1,0 +1,13 @@
+# Secrets & Local Runtime Data (never commit to GitHub!)
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Python & OS files
+__pycache__/
+*.pyc
+.DS_Store
+*.log

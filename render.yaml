@@ -1,0 +1,54 @@
+# Render.com Blueprint for Shalom Reserve (shalomreserve.com) + Daniel Clermond (danielclermond.com)
+services:
+  - type: web
+    name: shalom-reserve-crm
+    runtime: docker
+    plan: starter
+    region: virginia
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: shalom-reserve-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_BASE_URL
+        value: https://shalomreserve.com
+      - key: DATA_DIR
+        value: /var/data
+      - key: BUSINESS_TIMEZONE
+        value: America/New_York
+      - key: EMBED_ALLOWED_ORIGINS
+        value: https://shalomreserve.com https://www.shalomreserve.com https://danielclermond.com https://www.danielclermond.com
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GOOGLE_CALENDAR_ID
+        value: srdanielclermond@gmail.com
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        value: srdanielclermond@gmail.com
+      - key: SMTP_FROM_EMAIL
+        value: srdanielclermond@gmail.com
+      - key: SMTP_FROM_NAME
+        value: Shalom Reserve
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: GOOGLE_MAPS_SERVER_API_KEY
+        sync: false
+      - key: GOOGLE_MAPS_BROWSER_API_KEY
+        sync: false
