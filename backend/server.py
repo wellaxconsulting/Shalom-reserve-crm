@@ -221,15 +221,21 @@ class AppHandler(BaseHTTPRequestHandler):
         return Settings.APP_BASE_URL
 
     def _dispatch(self, method: str) -> None:
-        # Canonical www.shalomreserve.com -> https://shalomreserve.com redirect in production
+        # Canonical www -> apex redirects in production (shalomreserve.com & danielclermond.com)
         req_host = (self.headers.get("Host") or "").split(":")[0].strip().lower()
-        if Settings.APP_ENV == "production" and req_host == "www.shalomreserve.com" and not self.path.startswith("/api/health"):
-            target = f"https://shalomreserve.com{self.path}"
-            self.send_response(301)
-            self.send_header("Location", target)
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
+        if Settings.APP_ENV == "production" and not self.path.startswith("/api/health"):
+            canonical_map = {
+                "www.shalomreserve.com": "shalomreserve.com",
+                "www.danielclermond.com": "danielclermond.com",
+            }
+            canon_host = canonical_map.get(req_host)
+            if canon_host:
+                target = f"https://{canon_host}{self.path}"
+                self.send_response(301)
+                self.send_header("Location", target)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
 
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path.rstrip("/") or "/"
@@ -369,7 +375,9 @@ class AppHandler(BaseHTTPRequestHandler):
                 req_host = (self.headers.get("Host") or "").split(":")[0].strip().lower()
                 artist_dom = (settings.get("artist_domain") or "danielclermond.com").strip().lower()
                 site_override = (q.get("site") or "").strip().lower()
-                if site_override == "music" or (artist_dom and (req_host == artist_dom or req_host == f"www.{artist_dom}")):
+                if site_override == "car":
+                    active_site = "car"
+                elif site_override == "music" or (artist_dom and (req_host == artist_dom or req_host == f"www.{artist_dom}")):
                     active_site = "music"
                 else:
                     active_site = "car"

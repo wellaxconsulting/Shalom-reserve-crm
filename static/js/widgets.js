@@ -1,4 +1,4 @@
-import { api, esc, navigate, state, toast } from "./api.js?v=20261219b";
+import { api, esc, navigate, state, toast } from "./api.js?v=20261219c";
 
 // ==================== 1. QR DIGITAL BUSINESS CARD POPUP ====================
 export function openBusinessCardModal() {
@@ -73,15 +73,22 @@ export function openBusinessCardModal() {
 
 // ==================== 2. MOBILE BOTTOM NAVIGATION DOCK ====================
 export function renderMobileDock(activeRoute) {
-  const isMusic = activeRoute === "/artist" || activeRoute === "/book-music";
+  const activeSite = state.bootstrap?.active_site || "car";
+  const s = state.bootstrap?.settings || {};
+  const isMusic = activeSite === "music" || activeRoute === "/artist" || activeRoute === "/book-music";
   const isCar = !isMusic;
+  const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+  const carDomain = (s.black_car_domain || "shalomreserve.com").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  const carHref = activeSite === "music" ? (isLocalHost ? "/?site=car" : `https://${carDomain}/`) : "/";
+  const carNavAttr = activeSite === "music" && !isLocalHost ? "" : `data-nav="${esc(carHref)}"`;
+  const musicHref = activeSite === "music" ? "/" : "/artist";
   return `
     <nav class="mobile-dock" aria-label="Mobile Navigation">
-      <a href="/" data-nav="/" class="mobile-dock-item ${isCar ? "active" : ""}">
+      <a href="${esc(carHref)}" ${carNavAttr} class="mobile-dock-item ${isCar ? "active" : ""}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
         <span>Black Car</span>
       </a>
-      <a href="/artist" data-nav="/artist" class="mobile-dock-item ${isMusic ? "active" : ""}">
+      <a href="${esc(musicHref)}" data-nav="${esc(musicHref)}" class="mobile-dock-item ${isMusic ? "active" : ""}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span>Daniel Clermond</span>
       </a>

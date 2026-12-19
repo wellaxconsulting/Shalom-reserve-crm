@@ -1,5 +1,5 @@
-import { api, badge, esc, formatInstrument, money, navigate, newIdempotencyKey, state, statusLabel, toast } from "./api.js?v=20261219b";
-import { renderMobileDock } from "./widgets.js?v=20261219b";
+import { api, badge, esc, formatInstrument, money, navigate, newIdempotencyKey, state, statusLabel, toast } from "./api.js?v=20261219c";
+import { renderMobileDock } from "./widgets.js?v=20261219c";
 
 const INSTRUMENT_PROFILES = [
   {
@@ -70,14 +70,19 @@ export function renderPublicShell(activeRoute, innerHtml) {
   const brandSub = isMusicSite
     ? "Multi-Instrumentalist"
     : "Executive Black Car";
-  const isCarNavActive = activeRoute === "/" || activeRoute === "/book-ride";
-  const isArtistNavActive = activeRoute === "/artist" || activeRoute === "/book-music";
+  const isCarNavActive = !isMusicSite && (activeRoute === "/" || activeRoute === "/book-ride");
+  const isArtistNavActive = isMusicSite || activeRoute === "/artist" || activeRoute === "/book-music";
+  const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+  const carDomain = (s.black_car_domain || "shalomreserve.com").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  const carHref = activeSite === "music" ? (isLocalHost ? "/?site=car" : `https://${carDomain}/`) : "/";
+  const carNavAttr = activeSite === "music" && !isLocalHost ? "" : `data-nav="${esc(carHref)}"`;
+  const musicHref = activeSite === "music" ? "/" : "/artist";
 
   return `
     ${sampleBanner}
     <header class="site-header">
       <div class="container site-header-inner">
-        <a href="${activeSite === "music" ? "/artist" : "/"}" data-nav="${activeSite === "music" ? "/artist" : "/"}" class="brand-lockup" aria-label="${esc(brandTitle)} Home">
+        <a href="${activeSite === "music" ? "/" : "/"}" data-nav="/" class="brand-lockup" aria-label="${esc(brandTitle)} Home">
           <img src="${esc(s.logo_dark_url)}" alt="${esc(brandTitle)} Logo" />
           <div class="brand-lockup-text">
             <span class="brand-lockup-title">${esc(brandTitle)}</span>
@@ -85,8 +90,8 @@ export function renderPublicShell(activeRoute, innerHtml) {
           </div>
         </a>
         <nav class="site-nav" aria-label="Primary Navigation">
-          <a href="/" data-nav="/" class="nav-link ${isCarNavActive ? "active" : ""}">Black Car</a>
-          <a href="/artist" data-nav="/artist" class="nav-link ${isArtistNavActive ? "active" : ""}">Daniel Clermond</a>
+          <a href="${esc(carHref)}" ${carNavAttr} class="nav-link ${isCarNavActive ? "active" : ""}">Black Car</a>
+          <a href="${esc(musicHref)}" data-nav="${esc(musicHref)}" class="nav-link ${isArtistNavActive ? "active" : ""}">Daniel Clermond</a>
         </nav>
       </div>
     </header>
@@ -94,22 +99,22 @@ export function renderPublicShell(activeRoute, innerHtml) {
     <footer class="site-footer">
       <div class="container grid-3">
         <div>
-          <img src="${esc(s.logo_dark_url)}" alt="${esc(s.company_name)}" style="height:48px;border-radius:6px;margin-bottom:10px" />
-          <h3>${esc(s.company_name)}</h3>
-          <p style="font-size:14px;margin:0">${esc(s.tagline_car)}</p>
+          <img src="${esc(s.logo_dark_url)}" alt="${esc(brandTitle)}" style="height:48px;border-radius:6px;margin-bottom:10px" />
+          <h3>${esc(isMusicSite ? s.artist_name : s.company_name)}</h3>
+          <p style="font-size:14px;margin:0">${esc(isMusicSite ? s.tagline_music : s.tagline_car)}</p>
           <p style="font-size:13px;margin:6px 0 0">${esc(s.service_area)}</p>
         </div>
         <div>
           <h3>Navigation</h3>
           <div class="stack-sm" style="font-size:14px">
-            <a href="/" data-nav="/" style="color:var(--gold-bright)">Black Car</a>
-            <a href="/artist" data-nav="/artist" style="color:var(--gold-bright)">Daniel Clermond</a>
+            <a href="${esc(carHref)}" ${carNavAttr} style="color:var(--gold-bright)">Black Car</a>
+            <a href="${esc(musicHref)}" data-nav="${esc(musicHref)}" style="color:var(--gold-bright)">Daniel Clermond</a>
           </div>
         </div>
         <div>
           <h3>Contact &amp; Hours</h3>
           <div class="stack-sm" style="font-size:13px">
-            <div><strong>Direct:</strong> ${esc(s.phone_car)} &bull; ${esc(s.email_car)}</div>
+            <div><strong>Direct:</strong> ${esc(isMusicSite ? s.phone_music : s.phone_car)} &bull; ${esc(isMusicSite ? s.email_music : s.email_car)}</div>
             <div><strong>Hours:</strong> ${esc(s.business_hours)}</div>
             <div><strong>Time Zone:</strong> ${esc(s.timezone)}</div>
             <div class="row" style="margin-top:6px">${socialLinksHtml}</div>

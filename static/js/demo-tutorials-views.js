@@ -1,6 +1,6 @@
-import { api, badge, esc, navigate, state, toast } from "./api.js?v=20261219b";
-import { renderPublicShell } from "./public-views.js?v=20261219b";
-import { openBusinessCardModal } from "./widgets.js?v=20261219b";
+import { api, badge, esc, navigate, state, toast } from "./api.js?v=20261219c";
+import { renderPublicShell } from "./public-views.js?v=20261219c";
+import { openBusinessCardModal } from "./widgets.js?v=20261219c";
 
 // ==================== 1. INTERACTIVE DEMO SANDBOX HUB (/demo) ====================
 export async function renderDemoHubPage() {
