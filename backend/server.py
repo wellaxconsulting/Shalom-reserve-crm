@@ -11,8 +11,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from backend.concierge import answer_concierge, build_vcard
 from backend.config import Settings
 from backend.db import get_connection, run_migrations, seed_demo_data
+from backend.demo_sandbox import ensure_demo_sandbox, public_demo_credentials
 from backend.integrations import (
     build_google_calendar_web_link,
     estimate_route_maps,
@@ -67,6 +69,7 @@ ALLOWED_UPLOAD_EXTS = {
 }
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB
 SESSION_COOKIE_NAME = "sr_session"
+DEMO_SESSION_COOKIE_NAME = "sr_demo_session"
 
 
 class AppHandler(BaseHTTPRequestHandler):
@@ -130,9 +133,12 @@ class AppHandler(BaseHTTPRequestHandler):
         proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
         return proto == "https" or Settings.APP_BASE_URL.startswith("https://")
 
+    def _cookie_name(self) -> str:
+        return DEMO_SESSION_COOKIE_NAME if getattr(self, "_is_demo_request", False) else SESSION_COOKIE_NAME
+
     def _session_cookie_header(self, value: str, max_age: int) -> str:
         secure = "; Secure" if self._is_https() else ""
-        return f"{SESSION_COOKIE_NAME}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}"
+        return f"{self._cookie_name()}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}"
 
     def _client_ip(self) -> str:
         fwd = self.headers.get("X-Forwarded-For")
@@ -149,7 +155,7 @@ class AppHandler(BaseHTTPRequestHandler):
             jar.load(cookie_hdr)
         except Exception:
             return None
-        morsel = jar.get(SESSION_COOKIE_NAME)
+        morsel = jar.get(self._cookie_name())
         if not morsel or not morsel.value:
             return None
         tok_hash = sha256_hex(morsel.value)
@@ -273,11 +279,57 @@ class AppHandler(BaseHTTPRequestHandler):
 
     # ---------- API Router ----------
     def _handle_api(self, method: str, path: str, q: Dict[str, str]) -> None:
-        conn = get_connection()
+        self._is_demo_request = False
+        # Dedicated Demo Sandbox Meta Endpoints (always isolated to demo_sandbox.db)
+        if path == "/api/demo/info" and method == "GET":
+            ensure_demo_sandbox()
+            return self._send_json(
+                200,
+                {
+                    "demo_mode": True,
+                    "accounts": public_demo_credentials(),
+                    "public_origin": self._public_origin(),
+                },
+            )
+        if path == "/api/demo/reset" and method == "POST":
+            ensure_demo_sandbox(reset=True)
+            return self._send_json(200, {"reset": True, "message": "Demo sandbox database reset to fresh sample data."})
+
+        # Route `/api/demo/...` against completely isolated `demo_sandbox.db` + `sr_demo_session` cookie
+        if path.startswith("/api/demo/"):
+            self._is_demo_request = True
+            path = "/api/" + path[len("/api/demo/"):]
+            conn = get_connection(ensure_demo_sandbox())
+        else:
+            conn = get_connection()
         try:
             # --- Health ---
             if path == "/api/health" and method == "GET":
                 return self._send_json(200, {"status": "ok", "time_utc": utc_now_iso()})
+
+            # --- Public Business Card vCard Download (.vcf) ---
+            if path == "/api/public/vcard" and method == "GET":
+                settings = get_business_settings(conn)
+                vcf = build_vcard(settings, self._public_origin())
+                return self._send_bytes(
+                    200,
+                    vcf.encode("utf-8"),
+                    "text/vcard; charset=utf-8",
+                    [("Content-Disposition", 'attachment; filename="Shalom-Reserve-Daniel-Clermond.vcf"')],
+                )
+
+            # --- Public AI Booking Concierge Assistant ---
+            if path == "/api/public/ai-assistant" and method == "POST":
+                allowed, _ = check_rate_limit(conn, f"ai_chat:{self._client_ip()}", 40, 300)
+                if not allowed:
+                    raise ServiceError("Concierge rate limit reached. Please wait a moment and try again.", 429)
+                body = self._read_json()
+                msg = str(body.get("message") or "").strip()
+                if not msg:
+                    raise ServiceError("Please enter a message for the booking concierge.")
+                settings = get_business_settings(conn)
+                templates = [dict(r) for r in conn.execute("SELECT name, booking_type, description FROM quote_templates WHERE is_active = 1").fetchall()]
+                return self._send_json(200, answer_concierge(msg, settings, templates))
 
             # --- Public Bootstrap (Dual-Domain Host Detection: shalomreserve.com vs danielclermond.com) ---
             if path == "/api/public/bootstrap" and method == "GET":

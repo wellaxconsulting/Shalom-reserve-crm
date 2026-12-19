@@ -1,4 +1,4 @@
-import { api, badge, esc, formatInstrument, money, statusLabel, toast } from "./api.js";
+import { api, badge, esc, formatInstrument, money, resolveApiPath, statusLabel, toast } from "./api.js";
 
 const RIDE_STATUSES = [
   "new_request", "quoted", "confirmed", "driver_assigned", "in_progress", "completed", "cancelled", "declined",
@@ -79,8 +79,8 @@ export async function openBookingDrawer(bookingId, onChanged) {
           <!-- Quick Links Bar -->
           <div class="row">
             <a href="${esc(b.portal_url)}" target="_blank" class="btn btn-outline btn-sm">Customer Portal Link</a>
-            <a href="/api/crm/bookings/${b.id}/invoice" target="_blank" class="btn btn-outline btn-sm">Download Invoice</a>
-            <a href="/api/crm/bookings/${b.id}/ics" class="btn btn-outline btn-sm">Download .ics</a>
+            <a href="${esc(resolveApiPath(`/api/crm/bookings/${b.id}/invoice`))}" target="_blank" class="btn btn-outline btn-sm">Download Invoice</a>
+            <a href="${esc(resolveApiPath(`/api/crm/bookings/${b.id}/ics`))}" class="btn btn-outline btn-sm">Download .ics</a>
             ${b.google_calendar_link ? `<a href="${esc(b.google_calendar_link)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Add to Google Calendar</a>` : ""}
             <button type="button" class="btn btn-outline btn-sm" id="gen-quick-link-btn">Phone Quick-Action Link</button>
             ${b.navigation?.google_maps_url ? `<a href="${esc(b.navigation.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open Maps Nav</a>` : ""}

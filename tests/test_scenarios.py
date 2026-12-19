@@ -624,6 +624,71 @@ class TestShalomReserveCRM(unittest.TestCase):
             os.environ.pop("BOOTSTRAP_ADMIN_EMAIL", None)
             os.environ.pop("BOOTSTRAP_ADMIN_PASSWORD", None)
 
+    def test_09_vcard_ai_concierge_and_isolated_demo_sandbox(self):
+        """Scenario 9: vCard .vcf download, AI Booking Concierge extraction, and isolated /demo sandbox DB/cookie separation."""
+        old_data_dir = Settings.DATA_DIR
+        Settings.DATA_DIR = TEST_TMP
+        try:
+            pub = ApiClient(self.base_url)
+
+            # 1. Business Card .vcf download
+            st, vcf = pub.request("GET", "/api/public/vcard")
+            self.assertEqual(st, 200)
+            self.assertIn("BEGIN:VCARD", vcf)
+            self.assertIn("(516) 673-3557", vcf)
+            self.assertIn("srdanielclermond@gmail.com", vcf)
+            self.assertIn("Daniel Clermond", vcf)
+
+            # 2. AI Booking Concierge — Ride extraction
+            st, ai_ride = pub.request(
+                "POST",
+                "/api/public/ai-assistant",
+                {"message": "Need an airport pickup from JFK Terminal 4 to Manhattan tomorrow at 3pm, flight DL 412, 2 passengers"},
+            )
+            self.assertEqual(st, 200, ai_ride)
+            self.assertEqual(ai_ride["intent"], "ride")
+            self.assertEqual(ai_ride["action"]["type"], "fill_ride")
+            self.assertEqual(ai_ride["extracted"]["ride_service_type"], "airport_transfer")
+            self.assertEqual(ai_ride["extracted"]["flight_number"], "DL 412")
+            self.assertEqual(ai_ride["extracted"]["airport_terminal"], "Terminal 4")
+            self.assertEqual(ai_ride["extracted"]["passengers"], 2)
+
+            # 3. AI Booking Concierge — Music extraction
+            st, ai_mus = pub.request(
+                "POST",
+                "/api/public/ai-assistant",
+                {"message": "Looking for a bass guitar player for a wedding reception at The Grand Hall"},
+            )
+            self.assertEqual(st, 200, ai_mus)
+            self.assertEqual(ai_mus["intent"], "music")
+            self.assertEqual(ai_mus["action"]["type"], "fill_music")
+            self.assertEqual(ai_mus["extracted"]["instrument_requested"], "bass_guitar")
+            self.assertEqual(ai_mus["extracted"]["music_event_type"], "wedding")
+
+            # 4. Isolated Demo Sandbox: Demo login works on /api/demo/* and is 100% rejected on real /api/crm/*!
+            st, d_info = pub.request("GET", "/api/demo/info")
+            self.assertEqual(st, 200)
+            self.assertEqual(len(d_info["accounts"]), 4)
+
+            demo_client = ApiClient(self.base_url)
+            st, d_login = demo_client.request(
+                "POST",
+                "/api/demo/auth/login",
+                {"email": "demo-superadmin@shalomreserve.demo", "password": "DemoSuper!2026"},
+            )
+            self.assertEqual(st, 200, d_login)
+            demo_client.csrf_token = d_login["csrf_token"]
+
+            st, d_books = demo_client.request("GET", "/api/demo/crm/bookings")
+            self.assertEqual(st, 200)
+            self.assertGreaterEqual(len(d_books["bookings"]), 4)
+
+            # Demo session cookie MUST NOT grant access to real /api/crm/bookings!
+            st, _ = demo_client.request("GET", "/api/crm/bookings")
+            self.assertEqual(st, 401, "Demo cookie must NEVER authenticate against real CRM endpoints!")
+        finally:
+            Settings.DATA_DIR = old_data_dir
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -4,6 +4,9 @@ export const state = {
   bootstrap: null,
   user: null,
   csrfToken: null,
+  demoMode: false,
+  prefillRide: null,
+  prefillMusic: null,
   crmTab: "dashboard",
   crmBookingsFilter: { type: "all", status: "", search: "" },
   crmCalendarFilter: { type: "all" },
@@ -60,7 +63,15 @@ export function toast(message, kind = "info") {
   }, 4600);
 }
 
+export function resolveApiPath(path) {
+  if (state.demoMode && path.startsWith("/api/") && !path.startsWith("/api/demo/") && !path.startsWith("/api/public/")) {
+    return "/api/demo/" + path.slice("/api/".length);
+  }
+  return path;
+}
+
 export async function api(path, options = {}) {
+  const targetPath = options.rawPath ? path : resolveApiPath(path);
   const method = (options.method || "GET").toUpperCase();
   const headers = { ...(options.headers || {}) };
   if (options.body && !(options.body instanceof FormData)) {
@@ -69,7 +80,7 @@ export async function api(path, options = {}) {
   if (method !== "GET" && state.csrfToken) {
     headers["X-CSRF-Token"] = state.csrfToken;
   }
-  const resp = await fetch(path, {
+  const resp = await fetch(targetPath, {
     method,
     headers,
     body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body,

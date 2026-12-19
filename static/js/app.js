@@ -14,25 +14,42 @@ import {
   renderRiderPortalPage,
 } from "./public-views.js";
 import { bindCrmEvents, bindCrmLoginEvents, renderCrmApp } from "./crm-views.js";
+import {
+  bindDemoHubEvents,
+  bindTutorialsEvents,
+  renderDemoHubPage,
+  renderTutorialsPage,
+  stopTutorialPlayer,
+} from "./demo-tutorials-views.js";
+import { mountAiConciergeWidget, openBusinessCardModal } from "./widgets.js";
 
 async function renderRoute() {
+  stopTutorialPlayer();
   const appEl = document.getElementById("app");
   const params = new URLSearchParams(window.location.search);
   const siteParam = params.get("site") || "";
   if (!state.bootstrap || state.lastSiteParam !== siteParam) {
-    state.bootstrap = await api(`/api/public/bootstrap${siteParam ? `?site=${encodeURIComponent(siteParam)}` : ""}`);
+    state.bootstrap = await api(`/api/public/bootstrap${siteParam ? `?site=${encodeURIComponent(siteParam)}` : ""}`, { rawPath: true });
     state.lastSiteParam = siteParam;
   }
 
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const activeSite = state.bootstrap.active_site || "car";
   const s = state.bootstrap.settings;
+
+  // Toggle isolated Demo Sandbox mode strictly on /demo/crm & /demo/rider routes
+  state.demoMode = path === "/demo/crm" || path === "/demo/rider";
+
   document.title =
     activeSite === "music" || path === "/artist" || path === "/book-music"
       ? `${s.artist_name} — Multi-Instrumentalist & Live Booking`
+      : path.startsWith("/demo")
+      ? `${s.company_name} — Interactive Demo Sandbox`
+      : path === "/tutorials"
+      ? `${s.company_name} — Tutorial Videos`
       : `${s.company_name} — Black Car & Live Music CRM`;
 
-  if (path === "/") {
+  if (path === "/" || path === "/card") {
     appEl.innerHTML = activeSite === "music" ? renderArtistPortfolioPage() : renderHomePage();
   } else if (path === "/book-ride") {
     appEl.innerHTML = renderRideBookingPage();
@@ -42,7 +59,13 @@ async function renderRoute() {
   } else if (path === "/book-music") {
     appEl.innerHTML = renderMusicBookingPage();
     bindMusicBookingEvents();
-  } else if (path === "/rider") {
+  } else if (path === "/demo") {
+    appEl.innerHTML = await renderDemoHubPage();
+    bindDemoHubEvents(renderRoute);
+  } else if (path === "/tutorials") {
+    appEl.innerHTML = renderTutorialsPage();
+    bindTutorialsEvents();
+  } else if (path === "/rider" || path === "/demo/rider") {
     const me = await api("/api/auth/me");
     state.user = me.user;
     state.csrfToken = me.csrf_token;
@@ -56,12 +79,23 @@ async function renderRoute() {
     const token = path.slice("/quick-action/".length);
     appEl.innerHTML = await renderQuickActionPage(token);
     bindQuickActionEvents();
-  } else if (path === "/crm" || path.startsWith("/crm/") || path === "/super-admin" || path === "/admin" || path === "/driver") {
+  } else if (
+    path === "/crm" ||
+    path.startsWith("/crm/") ||
+    path === "/demo/crm" ||
+    path === "/super-admin" ||
+    path === "/admin" ||
+    path === "/driver"
+  ) {
     const me = await api("/api/auth/me");
     state.user = me.user;
     state.csrfToken = me.csrf_token;
     if (state.user && state.user.role === "rider") {
-      navigate("/rider");
+      navigate(state.demoMode ? "/demo/rider" : "/rider");
+      return;
+    }
+    if (state.demoMode && !state.user) {
+      navigate("/demo");
       return;
     }
     appEl.innerHTML = await renderCrmApp();
@@ -82,7 +116,34 @@ async function renderRoute() {
       navigate(el.getAttribute("data-nav"));
     });
   });
+
+  // Bind global QR Digital Business Card triggers
+  appEl.querySelectorAll("[data-open-vcard]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      openBusinessCardModal();
+    });
+  });
+
+  // Auto-open QR Business Card popup when scanning QR (/card or ?qr=1 / ?card=1)
+  if (path === "/card" || params.get("qr") === "1" || params.get("card") === "1") {
+    openBusinessCardModal();
+  }
+
+  mountAiConciergeWidget();
 }
+
+// Synchronize CRM automatically when returning to mobile/desktop tab
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    const p = window.location.pathname;
+    if (p.startsWith("/crm") || p === "/demo/crm" || p === "/rider" || p === "/demo/rider") {
+      if (!document.getElementById("modal-root")?.innerHTML?.trim()) {
+        renderRoute();
+      }
+    }
+  }
+});
 
 window.addEventListener("popstate", renderRoute);
 window.addEventListener("sr:navigate", renderRoute);

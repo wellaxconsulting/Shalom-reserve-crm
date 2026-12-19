@@ -863,3 +863,266 @@ a:hover { text-decoration: underline; }
   .site-header-inner { padding: 8px 0; flex-direction: column; align-items: stretch; }
   .site-nav { justify-content: flex-start; overflow-x: auto; }
 }
+
+
+/* ============================================================================
+   Mobile Bottom Dock, QR Business Card Popup, AI Concierge & Tutorial Player
+   ============================================================================ */
+
+.mobile-dock {
+  display: none;
+}
+@media (max-width: 860px) {
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: rgba(13, 15, 18, 0.96);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(197, 162, 93, 0.34);
+    padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
+  }
+  .mobile-dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 50px;
+    color: #ccc5b8;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: none !important;
+    border-radius: 8px;
+  }
+  .mobile-dock-item.active,
+  .mobile-dock-item:hover {
+    color: var(--gold-bright);
+    background: rgba(197, 162, 93, 0.12);
+  }
+  .ai-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; right: 14px !important; }
+  .ai-panel { bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; right: 10px !important; left: 10px !important; width: auto !important; }
+}
+
+/* ---------- Digital Business Card QR Popup ---------- */
+.vcard-modal-card {
+  margin: auto;
+  width: min(440px, calc(100% - 24px));
+  background: linear-gradient(160deg, #0d0f12 0%, #171a22 55%, #211a12 100%);
+  color: var(--ink-on-dark);
+  border: 1.5px solid rgba(197, 162, 93, 0.55);
+  border-radius: 20px;
+  padding: 26px 24px 24px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+.vcard-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 162, 93, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.vcard-crest {
+  display: block;
+  margin: 0 auto 12px;
+  max-height: 112px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.vcard-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(197, 162, 93, 0.6), transparent);
+  margin: 14px 0;
+}
+
+/* ---------- Floating AI Booking Concierge ---------- */
+.ai-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #12151b 0%, #241d14 100%);
+  color: var(--gold-bright);
+  border: 1.5px solid rgba(197, 162, 93, 0.65);
+  box-shadow: 0 14px 36px rgba(13, 15, 18, 0.36);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ai-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(13, 15, 18, 0.45);
+}
+.ai-fab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+.ai-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 80px;
+  z-index: 85;
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - 140px));
+  background: #fff;
+  border: 1.5px solid var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ai-panel-hdr {
+  background: linear-gradient(135deg, #0d0f12, #1e1913);
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(197, 162, 93, 0.35);
+}
+.ai-messages {
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  background: #faf8f3;
+}
+.ai-msg {
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  max-width: 90%;
+  white-space: pre-wrap;
+}
+.ai-msg.bot {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--border-light);
+  color: var(--ink-primary);
+}
+.ai-msg.user {
+  align-self: flex-end;
+  background: var(--bg-obsidian);
+  color: #f7f5f0;
+}
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ai-chip {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 162, 93, 0.55);
+  background: var(--gold-tint);
+  color: #5c4314;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-chip:hover { background: #efe3c8; }
+.ai-input-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #fff;
+  border-top: 1px solid var(--border-light);
+}
+
+/* ---------- Demo Sandbox Banner & Live Sync Indicator ---------- */
+.demo-sandbox-banner {
+  background: linear-gradient(90deg, #4b2b7a, #1d1a14);
+  color: #fff;
+  padding: 9px 16px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e7f6ee;
+  color: #12613a;
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+/* ---------- Interactive Tutorial Video Player ---------- */
+.video-stage {
+  position: relative;
+  background: #0d0f12;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 162, 93, 0.35);
+  box-shadow: var(--shadow-md);
+}
+.video-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.video-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #14171d;
+  color: #eee;
+  flex-wrap: wrap;
+}
+.video-scrubber {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--gold);
+}
+.video-caption {
+  padding: 12px 16px;
+  background: #1a1d24;
+  color: #efe9dc;
+  font-size: 13.5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 52px;
+}

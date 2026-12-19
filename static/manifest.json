@@ -1,0 +1,24 @@
+{
+  "name": "Shalom Reserve — Black Car & Live Music CRM",
+  "short_name": "Shalom Reserve",
+  "description": "Executive Black Car Chauffeur & Daniel Clermond Multi-Instrumentalist Booking Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f12",
+  "theme_color": "#0d0f12",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/brand/shalom-reserve-dark.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/shalom-reserve-light.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

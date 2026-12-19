@@ -1,4 +1,5 @@
 import { api, badge, esc, formatInstrument, money, navigate, newIdempotencyKey, state, statusLabel, toast } from "./api.js";
+import { renderMobileDock } from "./widgets.js";
 
 const INSTRUMENT_PROFILES = [
   {
@@ -47,7 +48,7 @@ const INSTRUMENT_PROFILES = [
   },
 ];
 
-function renderPublicShell(activeRoute, innerHtml) {
+export function renderPublicShell(activeRoute, innerHtml) {
   const s = state.bootstrap.settings;
   const activeSite = state.bootstrap.active_site || "car";
   const isMusicSite = activeSite === "music" || activeRoute === "/artist" || activeRoute === "/book-music";
@@ -85,9 +86,11 @@ function renderPublicShell(activeRoute, innerHtml) {
           <a href="/" data-nav="/" class="nav-link ${activeRoute === "/" ? "active" : ""}">Black Car</a>
           <a href="/book-ride" data-nav="/book-ride" class="nav-link ${activeRoute === "/book-ride" ? "active" : ""}">Book a Ride</a>
           <a href="/artist" data-nav="/artist" class="nav-link ${activeRoute === "/artist" ? "active" : ""}">${esc(s.artist_name)}</a>
-          <a href="/book-music" data-nav="/book-music" class="nav-link ${activeRoute === "/book-music" ? "active" : ""}">Book the Musician</a>
-          <a href="/rider" data-nav="/rider" class="nav-link ${activeRoute === "/rider" ? "active" : ""}">Rider Portal</a>
-          <a href="/crm" data-nav="/crm" class="btn btn-outline-gold btn-sm">Admin / Driver CRM</a>
+          <a href="/book-music" data-nav="/book-music" class="nav-link ${activeRoute === "/book-music" ? "active" : ""}">Book Musician</a>
+          <a href="/demo" data-nav="/demo" class="nav-link ${activeRoute === "/demo" ? "active" : ""}">Live Demo</a>
+          <a href="/tutorials" data-nav="/tutorials" class="nav-link ${activeRoute === "/tutorials" ? "active" : ""}">Tutorials</a>
+          <button type="button" class="btn btn-outline-gold btn-sm" data-open-vcard="1">Save Card</button>
+          <a href="/crm" data-nav="/crm" class="btn btn-primary btn-sm">CRM Login</a>
         </nav>
       </div>
     </header>
@@ -107,6 +110,9 @@ function renderPublicShell(activeRoute, innerHtml) {
             <a href="/artist" data-nav="/artist" style="color:var(--gold-bright)">${esc(s.artist_name)} Portfolio (All 4 Instruments) &rarr;</a>
             <a href="/book-music" data-nav="/book-music" style="color:var(--gold-bright)">Book the Musician &rarr;</a>
             <a href="/rider" data-nav="/rider" style="color:#e6e0d4">Rider / Passenger Portal &rarr;</a>
+            <a href="/card" data-nav="/card" style="color:var(--gold-bright)">QR Digital Business Card (.vcf) &rarr;</a>
+            <a href="/demo" data-nav="/demo" style="color:#e6e0d4">Interactive Demo Sandbox &amp; Logins &rarr;</a>
+            <a href="/tutorials" data-nav="/tutorials" style="color:#e6e0d4">Tutorial Videos &rarr;</a>
             <a href="/crm" data-nav="/crm" style="color:#c2bcb0">Super Admin, Admin &amp; Driver CRM</a>
           </div>
         </div>
@@ -122,6 +128,7 @@ function renderPublicShell(activeRoute, innerHtml) {
         </div>
       </div>
     </footer>
+    ${renderMobileDock(activeRoute)}
   `;
 }
 
@@ -384,6 +391,26 @@ export function bindRideBookingEvents() {
       returnFields.style.display = v === "round_trip" ? "grid" : "none";
     });
   });
+
+  // Apply AI Booking Concierge prefill if present
+  if (state.prefillRide) {
+    const pf = state.prefillRide;
+    state.prefillRide = null;
+    if (pf.ride_service_type) {
+      form.querySelector(`[data-service-pill="${pf.ride_service_type}"]`)?.click();
+    }
+    if (pf.trip_type) {
+      form.querySelector(`[data-trip-pill="${pf.trip_type}"]`)?.click();
+    }
+    if (pf.pickup_address) document.getElementById("pickup_address").value = pf.pickup_address;
+    if (pf.dropoff_address) document.getElementById("dropoff_address").value = pf.dropoff_address;
+    if (pf.flight_number) document.getElementById("flight_number").value = pf.flight_number;
+    if (pf.airport_terminal) document.getElementById("airport_terminal").value = pf.airport_terminal;
+    if (pf.date) document.getElementById("pickup_date").value = pf.date;
+    if (pf.time) document.getElementById("pickup_time").value = pf.time;
+    if (pf.passengers) document.getElementById("passengers").value = pf.passengers;
+    if (pf.luggage !== undefined) document.getElementById("luggage").value = pf.luggage;
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -777,6 +804,20 @@ export function bindMusicBookingEvents() {
     });
   });
   instSelect?.addEventListener("change", () => syncPickButtons(instSelect.value));
+
+  // Apply AI Booking Concierge prefill if present
+  if (state.prefillMusic) {
+    const pf = state.prefillMusic;
+    state.prefillMusic = null;
+    if (pf.instrument_requested && instSelect) {
+      instSelect.value = pf.instrument_requested;
+      syncPickButtons(pf.instrument_requested);
+    }
+    if (pf.music_event_type) document.getElementById("music_event_type").value = pf.music_event_type;
+    if (pf.venue_name) document.getElementById("venue_name").value = pf.venue_name;
+    if (pf.date) document.getElementById("event_date").value = pf.date;
+    if (pf.time) document.getElementById("start_time").value = pf.time;
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -145,15 +145,25 @@ export async function renderCrmApp() {
   }
 
   const portalBadge = isSuperAdmin ? "Super Admin" : isAdmin ? "Admin Dashboard" : "Driver Portal";
+  const demoBanner = state.demoMode
+    ? `<div class="demo-sandbox-banner">
+         <div><strong>DEMO SANDBOX MODE:</strong> Isolated sample data (<code>demo_sandbox.db</code>) — real production bookings are completely separate.</div>
+         <div class="row">
+           <button type="button" class="btn btn-outline-gold btn-sm" id="crm-demo-reset-btn">Reset Demo Data</button>
+           <button type="button" class="btn btn-primary btn-sm" id="crm-demo-exit-btn">Switch Role / Exit Demo</button>
+         </div>
+       </div>`
+    : "";
 
   return `
+    ${demoBanner}
     <div class="crm-layout">
       <aside class="crm-sidebar" aria-label="CRM Navigation">
         <a href="/" data-nav="/" class="brand-lockup" style="padding:4px 6px">
           <img src="${esc(s.logo_dark_url)}" alt="${esc(s.company_name)}" style="height:40px" />
           <div class="brand-lockup-text">
             <span class="brand-lockup-title" style="font-size:17px">${esc(s.company_name)}</span>
-            <span class="brand-lockup-sub">${portalBadge}</span>
+            <span class="brand-lockup-sub">${state.demoMode ? `DEMO • ${portalBadge}` : portalBadge}</span>
           </div>
         </a>
         <nav class="crm-nav">
@@ -172,10 +182,14 @@ export async function renderCrmApp() {
       </aside>
       <div class="crm-main">
         <header class="crm-topbar">
-          <h1 style="margin:0;font-family:var(--font-serif);font-size:24px">${esc(navItems.find(([id]) => id === state.crmTab)?.[1] || "CRM")}</h1>
+          <div class="row">
+            <h1 style="margin:0;font-family:var(--font-serif);font-size:24px">${esc(navItems.find(([id]) => id === state.crmTab)?.[1] || "CRM")}</h1>
+            <span class="sync-pill" title="Synchronized across mobile and web"><span class="sync-dot"></span>Live Sync</span>
+          </div>
           <div class="row">
             <span style="font-size:12px;color:var(--ink-muted)">TZ: ${esc(s.timezone)}</span>
-            ${isStaffAdmin ? `<a href="/book-ride" data-nav="/book-ride" class="btn btn-outline btn-sm">+ Ride Form</a><a href="/book-music" data-nav="/book-music" class="btn btn-outline btn-sm">+ Music Form</a>` : ""}
+            <button type="button" class="btn btn-outline btn-sm" id="crm-sync-now-btn">Sync Now</button>
+            ${isStaffAdmin ? `<a href="/book-ride" data-nav="/book-ride" class="btn btn-outline btn-sm">+ Ride</a><a href="/book-music" data-nav="/book-music" class="btn btn-outline btn-sm">+ Music</a>` : ""}
           </div>
         </header>
         <main id="main-content" class="crm-content">${tabHtml}</main>
@@ -995,11 +1009,30 @@ export function bindCrmEvents(rerender) {
   });
 
   document.getElementById("crm-logout-btn")?.addEventListener("click", async () => {
+    const wasDemo = state.demoMode;
     await api("/api/auth/logout", { method: "POST" });
     state.user = null;
     state.csrfToken = null;
+    state.demoMode = false;
     toast("Signed out.", "info");
+    if (wasDemo) {
+      navigate("/demo");
+    } else {
+      await rerender();
+    }
+  });
+  document.getElementById("crm-sync-now-btn")?.addEventListener("click", async () => {
     await rerender();
+    toast("Synchronized with live server.", "success");
+  });
+  document.getElementById("crm-demo-reset-btn")?.addEventListener("click", async () => {
+    await api("/api/demo/reset", { method: "POST", rawPath: true });
+    toast("Demo sandbox reset!", "success");
+    await rerender();
+  });
+  document.getElementById("crm-demo-exit-btn")?.addEventListener("click", () => {
+    state.demoMode = false;
+    navigate("/demo");
   });
 
   document.querySelectorAll("[data-open-booking]").forEach((btn) => {
@@ -1249,8 +1282,8 @@ export function bindCrmEvents(rerender) {
       const artistBase = (artistOriginInp?.value || "https://danielclermond.com").replace(/\/+$/, "");
       const blocks = [
         {
-          title: "Direct Links for shalomreserve.com (Black Car + Portals)",
-          code: `Book a Ride: ${base}/book-ride\nRider Portal: ${base}/rider\nSuper Admin / Admin / Driver CRM: ${base}/crm`,
+          title: "Direct Links for shalomreserve.com (Black Car + QR Card + Portals)",
+          code: `Book a Ride: ${base}/book-ride\nQR Business Card Popup (.vcf): ${base}/card\nRider Portal: ${base}/rider\nLive Demo & Tutorials: ${base}/demo | ${base}/tutorials\nPrivate CRM: ${base}/crm`,
         },
         {
           title: "Direct Links for danielclermond.com (All 4 Instruments + Booking)",
