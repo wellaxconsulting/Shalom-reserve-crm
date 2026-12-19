@@ -1,6 +1,7 @@
 import { api, navigate, state } from "./api.js";
 import {
   bindCustomerPortalEvents,
+  bindHomeEvents,
   bindMusicBookingEvents,
   bindQuickActionEvents,
   bindRideBookingEvents,
@@ -51,6 +52,7 @@ async function renderRoute() {
 
   if (path === "/" || path === "/card") {
     appEl.innerHTML = activeSite === "music" ? renderArtistPortfolioPage() : renderHomePage();
+    if (activeSite !== "music") bindHomeEvents();
   } else if (path === "/book-ride") {
     appEl.innerHTML = renderRideBookingPage();
     bindRideBookingEvents();

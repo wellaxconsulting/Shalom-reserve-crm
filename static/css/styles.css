@@ -185,57 +185,147 @@ a:hover { text-decoration: underline; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 74px;
+  gap: 12px;
+  min-height: 64px;
 }
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   color: var(--ink-on-dark);
   text-decoration: none !important;
+  min-width: 0;
 }
 .brand-lockup img {
-  height: 46px;
+  height: 40px;
   width: auto;
   border-radius: 6px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 .brand-lockup-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .brand-lockup-title {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-on-dark);
   line-height: 1.1;
+  white-space: nowrap;
 }
 .brand-lockup-sub {
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
+  white-space: nowrap;
 }
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .nav-link {
   color: #e6e0d4;
-  padding: 8px 12px;
-  border-radius: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none !important;
+  white-space: nowrap;
+  border: 1px solid transparent;
 }
-.nav-link:hover, .nav-link.active {
+.nav-link:hover {
   color: var(--gold-bright);
   background: rgba(197, 162, 93, 0.12);
+}
+.nav-link.active {
+  color: #101215;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/* ---------- Rideshare Quick-Trip Hero Card ---------- */
+.rideshare-card {
+  background: rgba(20, 23, 30, 0.92);
+  border: 1px solid rgba(197, 162, 93, 0.38);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+}
+.rideshare-route {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rideshare-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0 12px;
+  min-height: 46px;
+}
+.rideshare-input-row:focus-within {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.09);
+}
+.rideshare-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  flex-shrink: 0;
+}
+.rideshare-dot.dest {
+  border-radius: 2px;
+  background: #f7f5f0;
+}
+.rideshare-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 14.5px;
+  font-family: inherit;
+  outline: none;
+}
+.rideshare-input::placeholder {
+  color: #9f988c;
+}
+.rideshare-chip-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.rideshare-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(197, 162, 93, 0.25);
+  color: #ede6d8;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+.rideshare-chip:hover,
+.rideshare-chip.active {
+  border-color: var(--gold);
+  background: rgba(197, 162, 93, 0.18);
+  color: var(--gold-bright);
 }
 
 /* ---------- Hero ---------- */
@@ -860,8 +950,13 @@ a:hover { text-decoration: underline; }
   .grid-2, .form-grid, .hero-meta-strip, .instrument-showcase-grid, .instrument-picker-grid { grid-template-columns: 1fr; }
   .crm-content { padding: 14px; }
   .crm-topbar { padding: 12px 14px; }
-  .site-header-inner { padding: 8px 0; flex-direction: column; align-items: stretch; }
-  .site-nav { justify-content: flex-start; overflow-x: auto; }
+  .site-header-inner { min-height: 58px; padding: 6px 0; flex-direction: row; align-items: center; }
+  .brand-lockup img { height: 34px; }
+  .brand-lockup-title { font-size: 15.5px; }
+  .brand-lockup-sub { display: none; }
+  .nav-link { padding: 7px 11px; font-size: 12.5px; }
+  .hero-dark { padding: 30px 0 42px; }
+  .hero-artist { padding: 30px 0 42px; }
 }
 
 
@@ -881,11 +976,12 @@ a:hover { text-decoration: underline; }
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     background: rgba(13, 15, 18, 0.96);
     backdrop-filter: blur(16px);
     border-top: 1px solid rgba(197, 162, 93, 0.34);
-    padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
   }
   .mobile-dock-item {

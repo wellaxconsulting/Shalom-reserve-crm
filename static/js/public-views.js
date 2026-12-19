@@ -57,7 +57,7 @@ export function renderPublicShell(activeRoute, innerHtml) {
     return `<main id="main-content">${innerHtml}</main>`;
   }
   const sampleBanner = s.is_sample_content
-    ? `<div class="sample-banner"><strong>Sample Content Notice:</strong> Demo bookings &amp; placeholder media are active — customize anytime in <a href="/crm" data-nav="/crm" style="color:#fff;text-decoration:underline">Super Admin Settings</a>.</div>`
+    ? `<div class="sample-banner"><strong>Sample Content Mode:</strong> Clearly labeled sample demo content is active.</div>`
     : "";
 
   const socials = s.social_links || {};
@@ -68,14 +68,16 @@ export function renderPublicShell(activeRoute, innerHtml) {
 
   const brandTitle = isMusicSite ? s.artist_name : s.company_name;
   const brandSub = isMusicSite
-    ? `${s.artist_domain || "danielclermond.com"} • Multi-Instrumentalist`
-    : `${s.black_car_domain || "shalomreserve.com"} • Chauffeur & Live Music`;
+    ? "Multi-Instrumentalist"
+    : "Executive Black Car";
+  const isCarNavActive = activeRoute === "/" || activeRoute === "/book-ride";
+  const isArtistNavActive = activeRoute === "/artist" || activeRoute === "/book-music";
 
   return `
     ${sampleBanner}
     <header class="site-header">
       <div class="container site-header-inner">
-        <a href="${activeSite === "music" ? "/?site=music" : "/"}" data-nav="${activeSite === "music" ? "/?site=music" : "/"}" class="brand-lockup" aria-label="${esc(brandTitle)} Home">
+        <a href="${activeSite === "music" ? "/artist" : "/"}" data-nav="${activeSite === "music" ? "/artist" : "/"}" class="brand-lockup" aria-label="${esc(brandTitle)} Home">
           <img src="${esc(s.logo_dark_url)}" alt="${esc(brandTitle)} Logo" />
           <div class="brand-lockup-text">
             <span class="brand-lockup-title">${esc(brandTitle)}</span>
@@ -83,14 +85,8 @@ export function renderPublicShell(activeRoute, innerHtml) {
           </div>
         </a>
         <nav class="site-nav" aria-label="Primary Navigation">
-          <a href="/" data-nav="/" class="nav-link ${activeRoute === "/" ? "active" : ""}">Black Car</a>
-          <a href="/book-ride" data-nav="/book-ride" class="nav-link ${activeRoute === "/book-ride" ? "active" : ""}">Book a Ride</a>
-          <a href="/artist" data-nav="/artist" class="nav-link ${activeRoute === "/artist" ? "active" : ""}">${esc(s.artist_name)}</a>
-          <a href="/book-music" data-nav="/book-music" class="nav-link ${activeRoute === "/book-music" ? "active" : ""}">Book Musician</a>
-          <a href="/demo" data-nav="/demo" class="nav-link ${activeRoute === "/demo" ? "active" : ""}">Live Demo</a>
-          <a href="/tutorials" data-nav="/tutorials" class="nav-link ${activeRoute === "/tutorials" ? "active" : ""}">Tutorials</a>
-          <button type="button" class="btn btn-outline-gold btn-sm" data-open-vcard="1">Save Card</button>
-          <a href="/crm" data-nav="/crm" class="btn btn-primary btn-sm">CRM Login</a>
+          <a href="/" data-nav="/" class="nav-link ${isCarNavActive ? "active" : ""}">Black Car</a>
+          <a href="/artist" data-nav="/artist" class="nav-link ${isArtistNavActive ? "active" : ""}">Daniel Clermond</a>
         </nav>
       </div>
     </header>
@@ -98,29 +94,22 @@ export function renderPublicShell(activeRoute, innerHtml) {
     <footer class="site-footer">
       <div class="container grid-3">
         <div>
-          <img src="${esc(s.logo_dark_url)}" alt="${esc(s.company_name)}" style="height:52px;border-radius:6px;margin-bottom:10px" />
-          <h3>${esc(s.company_name)} &amp; ${esc(s.artist_name)}</h3>
+          <img src="${esc(s.logo_dark_url)}" alt="${esc(s.company_name)}" style="height:48px;border-radius:6px;margin-bottom:10px" />
+          <h3>${esc(s.company_name)}</h3>
           <p style="font-size:14px;margin:0">${esc(s.tagline_car)}</p>
-          <p style="font-size:13px;margin:6px 0 0">Domains: <strong style="color:var(--gold-bright)">${esc(s.black_car_domain || "shalomreserve.com")}</strong> &bull; <strong style="color:var(--gold-bright)">${esc(s.artist_domain || "danielclermond.com")}</strong></p>
+          <p style="font-size:13px;margin:6px 0 0">${esc(s.service_area)}</p>
         </div>
         <div>
-          <h3>Portals &amp; Direct Links</h3>
+          <h3>Navigation</h3>
           <div class="stack-sm" style="font-size:14px">
-            <a href="/book-ride" data-nav="/book-ride" style="color:var(--gold-bright)">Book a Black Car Ride &rarr;</a>
-            <a href="/artist" data-nav="/artist" style="color:var(--gold-bright)">${esc(s.artist_name)} Portfolio (All 4 Instruments) &rarr;</a>
-            <a href="/book-music" data-nav="/book-music" style="color:var(--gold-bright)">Book the Musician &rarr;</a>
-            <a href="/rider" data-nav="/rider" style="color:#e6e0d4">Rider / Passenger Portal &rarr;</a>
-            <a href="/card" data-nav="/card" style="color:var(--gold-bright)">QR Digital Business Card (.vcf) &rarr;</a>
-            <a href="/demo" data-nav="/demo" style="color:#e6e0d4">Interactive Demo Sandbox &amp; Logins &rarr;</a>
-            <a href="/tutorials" data-nav="/tutorials" style="color:#e6e0d4">Tutorial Videos &rarr;</a>
-            <a href="/crm" data-nav="/crm" style="color:#c2bcb0">Super Admin, Admin &amp; Driver CRM</a>
+            <a href="/" data-nav="/" style="color:var(--gold-bright)">Black Car</a>
+            <a href="/artist" data-nav="/artist" style="color:var(--gold-bright)">Daniel Clermond</a>
           </div>
         </div>
         <div>
           <h3>Contact &amp; Hours</h3>
           <div class="stack-sm" style="font-size:13px">
-            <div><strong>Chauffeur Dispatch:</strong> ${esc(s.phone_car)} &bull; ${esc(s.email_car)}</div>
-            <div><strong>Music Bookings:</strong> ${esc(s.phone_music)} &bull; ${esc(s.email_music)}</div>
+            <div><strong>Direct:</strong> ${esc(s.phone_car)} &bull; ${esc(s.email_car)}</div>
             <div><strong>Hours:</strong> ${esc(s.business_hours)}</div>
             <div><strong>Time Zone:</strong> ${esc(s.timezone)}</div>
             <div class="row" style="margin-top:6px">${socialLinksHtml}</div>
@@ -132,98 +121,134 @@ export function renderPublicShell(activeRoute, innerHtml) {
   `;
 }
 
-// ==================== 1. PUBLIC HOME ====================
+// ==================== 1. PUBLIC HOME (BLACK CAR — RIDESHARE EXPERIENCE) ====================
 export function renderHomePage() {
   const s = state.bootstrap.settings;
   const html = `
     <section class="hero-dark">
       <div class="container hero-grid">
-        <div>
-          <div class="eyebrow">Private Black Car &bull; Executive Chauffeur</div>
-          <h1 class="hero-title">Unrushed Luxury on the Road. Unforgettable Presence on Stage.</h1>
-          <p class="hero-lead">${esc(s.tagline_car)} &mdash; personally operated with white-glove reliability, plus live multi-instrumentalist bookings across keyboards, bass guitar, lead guitar, and drums.</p>
-          <div class="row">
-            <a href="/book-ride" data-nav="/book-ride" class="btn btn-primary btn-lg">Book a Ride</a>
-            <a href="/book-music" data-nav="/book-music" class="btn btn-outline-gold btn-lg">Book the Musician</a>
-            <a href="/artist" data-nav="/artist" class="btn btn-ghost" style="color:#e6e0d4">Watch &amp; Listen (EPK)</a>
+        <div class="stack-md">
+          <div>
+            <div class="eyebrow">${esc(s.company_name)} &bull; Executive Ground Transport</div>
+            <h1 class="hero-title" style="margin-bottom:14px">Private Black Car &amp; Executive Chauffeur Service</h1>
+            <p class="hero-lead" style="margin-bottom:22px">Airport transfers, private rides, and hourly chauffeur service—punctual, discreet, and effortless to reserve from your phone with no account required.</p>
+            <div class="row">
+              <a href="/book-ride" data-nav="/book-ride" class="btn btn-primary btn-lg" id="hero-book-ride-btn">Book a Ride</a>
+              <a href="tel:${esc(String(s.phone_car || "").replace(/[^0-9+]/g, ""))}" class="btn btn-outline-gold btn-lg">Call ${esc(s.phone_car)}</a>
+            </div>
           </div>
           <dl class="hero-meta-strip">
             <div><dt>Service Area</dt><dd>${esc(s.service_area)}</dd></div>
             <div><dt>Reservation Flow</dt><dd>${s.instant_ride_confirmation ? "Instant Confirmation Active" : "Personal Review & Tailored Quote"}</dd></div>
-            <div><dt>No Account Needed</dt><dd>Request in under 90 seconds from your phone</dd></div>
+            <div><dt>Flight Tracking</dt><dd>JFK, LGA &amp; EWR terminal pickup &amp; round-trip legs</dd></div>
           </dl>
         </div>
-        <div class="hero-crest-card">
-          <img src="${esc(s.logo_dark_url)}" alt="${esc(s.company_name)} Crest" />
-          <div style="margin-top:16px;font-size:13px;color:var(--ink-on-dark-muted)">
-            Direct Dispatch: <strong style="color:#fff">${esc(s.phone_car)}</strong>
+
+        <form class="rideshare-card stack-md" id="home-quick-ride-form">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:10px">
+              <img src="${esc(s.logo_dark_url)}" alt="${esc(s.company_name)} Crest" style="height:40px;border-radius:6px" />
+              <div>
+                <div style="font-weight:700;font-size:15px;color:#fff">Where to?</div>
+                <div style="font-size:12px;color:var(--gold)">Reserve your private black car</div>
+              </div>
+            </div>
+            <span class="badge badge-warn">Executive Class</span>
           </div>
-          <div class="row" style="justify-content:center;margin-top:16px">
-            <a href="/book-ride?service=airport_transfer" data-nav="/book-ride?service=airport_transfer" class="btn btn-sm btn-outline-gold">Airport Transfer</a>
-            <a href="/book-ride?service=hourly_chauffeur" data-nav="/book-ride?service=hourly_chauffeur" class="btn btn-sm btn-outline-gold">Hourly Charter</a>
+
+          <div class="rideshare-route">
+            <div class="rideshare-input-row">
+              <span class="rideshare-dot" aria-hidden="true"></span>
+              <input class="rideshare-input" id="home-pickup" name="pickup_address" placeholder="Pickup address or airport (e.g., JFK Terminal 4)" aria-label="Pickup address" />
+            </div>
+            <div class="rideshare-input-row">
+              <span class="rideshare-dot dest" aria-hidden="true"></span>
+              <input class="rideshare-input" id="home-dropoff" name="dropoff_address" placeholder="Drop-off destination (e.g., Midtown Manhattan)" aria-label="Drop-off destination" />
+            </div>
           </div>
-        </div>
+
+          <input type="hidden" id="home-service-type" name="ride_service_type" value="airport_transfer" />
+          <div class="rideshare-chip-row" role="radiogroup" aria-label="Choose ride service">
+            <button type="button" class="rideshare-chip active" data-home-svc="airport_transfer"><span>Airport Transfer</span><span>&#9992;</span></button>
+            <button type="button" class="rideshare-chip" data-home-svc="point_to_point"><span>Private Ride</span><span>&rarr;</span></button>
+            <button type="button" class="rideshare-chip" data-home-svc="hourly_chauffeur"><span>Hourly Chauffeur</span><span>&#9201;</span></button>
+            <button type="button" class="rideshare-chip" data-home-svc="event_transportation"><span>Event Car</span><span>&#9733;</span></button>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Book a Ride &rarr;</button>
+          <div style="font-size:12px;color:var(--ink-on-dark-muted);text-align:center">
+            No account required &bull; Instant booking reference &amp; private status link
+          </div>
+        </form>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <h2 class="section-title">Chauffeured Black Car Services</h2>
-        <p class="section-subtitle">Tailored executive ground transportation with transparent quoting, flight tracking, and private status links.</p>
+        <div class="row-between" style="margin-bottom:18px">
+          <div>
+            <h2 class="section-title">Chauffeured Black Car Services</h2>
+            <p class="section-subtitle" style="margin:0">Tailored executive ground transportation with transparent quoting, flight tracking, and private status links.</p>
+          </div>
+          <a href="/book-ride" data-nav="/book-ride" class="btn btn-dark">Book a Ride</a>
+        </div>
         <div class="grid-4">
           <article class="card stack-sm">
             <span class="badge badge-warn">Most Requested</span>
             <h3 style="margin:4px 0 0">Airport Transfers</h3>
             <p style="margin:0;font-size:14px;color:var(--ink-secondary)">Flight number &amp; terminal tracking, curbside or meet-and-greet pickup, one-way or round-trip.</p>
-            <a href="/book-ride?service=airport_transfer" data-nav="/book-ride?service=airport_transfer" style="font-weight:600;font-size:14px;margin-top:auto">Request Airport Transfer &rarr;</a>
+            <a href="/book-ride?service=airport_transfer" data-nav="/book-ride?service=airport_transfer" style="font-weight:600;font-size:14px;margin-top:auto">Book Airport Transfer &rarr;</a>
           </article>
           <article class="card stack-sm">
             <span class="badge badge-neutral">Direct</span>
             <h3 style="margin:4px 0 0">Point-to-Point</h3>
             <p style="margin:0;font-size:14px;color:var(--ink-secondary)">Direct private transfers between offices, hotels, residences, and regional venues with optional stops.</p>
-            <a href="/book-ride?service=point_to_point" data-nav="/book-ride?service=point_to_point" style="font-weight:600;font-size:14px;margin-top:auto">Request Point-to-Point &rarr;</a>
+            <a href="/book-ride?service=point_to_point" data-nav="/book-ride?service=point_to_point" style="font-weight:600;font-size:14px;margin-top:auto">Book Private Ride &rarr;</a>
           </article>
           <article class="card stack-sm">
             <span class="badge badge-info">Flexible</span>
             <h3 style="margin:4px 0 0">Hourly Chauffeur</h3>
             <p style="margin:0;font-size:14px;color:var(--ink-secondary)">Dedicated chauffeur on standby for executive roadshows, multi-stop itineraries, and VIP evenings.</p>
-            <a href="/book-ride?service=hourly_chauffeur" data-nav="/book-ride?service=hourly_chauffeur" style="font-weight:600;font-size:14px;margin-top:auto">Request Hourly Charter &rarr;</a>
+            <a href="/book-ride?service=hourly_chauffeur" data-nav="/book-ride?service=hourly_chauffeur" style="font-weight:600;font-size:14px;margin-top:auto">Book Hourly Chauffeur &rarr;</a>
           </article>
           <article class="card stack-sm">
             <span class="badge badge-ok">Special Occasions</span>
             <h3 style="margin:4px 0 0">Event Transportation</h3>
             <p style="margin:0;font-size:14px;color:var(--ink-secondary)">Galas, weddings, concerts, and corporate hospitality with coordinated arrival and return timing.</p>
-            <a href="/book-ride?service=event_transportation" data-nav="/book-ride?service=event_transportation" style="font-weight:600;font-size:14px;margin-top:auto">Request Event Car &rarr;</a>
+            <a href="/book-ride?service=event_transportation" data-nav="/book-ride?service=event_transportation" style="font-weight:600;font-size:14px;margin-top:auto">Book Event Car &rarr;</a>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-dark">
-      <div class="container hero-grid">
-        <div class="artist-photo-frame">
-          <img src="${esc(s.epk_press_photo_url)}" alt="${esc(s.artist_name)} Press Photo" />
-        </div>
-        <div class="stack-md">
-          <div class="eyebrow">Connected Artist Showcase</div>
-          <h2 class="section-title" style="color:#fff">${esc(s.artist_name)}</h2>
-          <p class="section-subtitle" style="margin:0">${esc(s.tagline_music)}</p>
-          <p style="margin:0;color:var(--ink-on-dark-muted);font-size:15px">${esc(s.epk_bio)}</p>
-          <div class="row">
-            <span class="badge badge-music">Keyboards</span>
-            <span class="badge badge-music">Bass Guitar</span>
-            <span class="badge badge-music">Lead Guitar</span>
-            <span class="badge badge-music">Drums</span>
-          </div>
-          <div class="row" style="margin-top:6px">
-            <a href="/artist" data-nav="/artist" class="btn btn-primary">Explore Artist Portfolio</a>
-            <a href="/book-music" data-nav="/book-music" class="btn btn-outline-gold">Request a Music Booking</a>
-          </div>
         </div>
       </div>
     </section>
   `;
   return renderPublicShell("/", html);
+}
+
+export function bindHomeEvents() {
+  const form = document.getElementById("home-quick-ride-form");
+  if (!form) return;
+  const svcInput = document.getElementById("home-service-type");
+  form.querySelectorAll("[data-home-svc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      form.querySelectorAll("[data-home-svc]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      svcInput.value = btn.getAttribute("data-home-svc");
+    });
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const svc = svcInput.value || "airport_transfer";
+    const pickup = (document.getElementById("home-pickup")?.value || "").trim();
+    const dropoff = (document.getElementById("home-dropoff")?.value || "").trim();
+    if (pickup || dropoff) {
+      state.prefillRide = {
+        ride_service_type: svc,
+        pickup_address: pickup,
+        dropoff_address: dropoff,
+      };
+    }
+    navigate(`/book-ride?service=${encodeURIComponent(svc)}`);
+  });
 }
 
 // ==================== 2. RIDE BOOKING FORM ====================
@@ -353,8 +378,8 @@ export function renderRideBookingPage() {
           </div>
 
           <div class="row-between">
-            <a href="/book-music" data-nav="/book-music" style="font-size:14px">Looking for live music instead? Book the Musician &rarr;</a>
-            <button type="submit" class="btn btn-primary btn-lg" id="ride-submit-btn">Submit Ride Request</button>
+            <a href="/" data-nav="/" style="font-size:14px">&larr; Back to Black Car</a>
+            <button type="submit" class="btn btn-primary btn-lg" id="ride-submit-btn">Book a Ride</button>
           </div>
         </form>
       </div>
@@ -457,7 +482,7 @@ export function bindRideBookingEvents() {
     } catch (err) {
       resultEl.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
       submitBtn.disabled = false;
-      submitBtn.textContent = "Submit Ride Request";
+      submitBtn.textContent = "Book a Ride";
     }
   });
 }
@@ -551,9 +576,9 @@ export function renderArtistPortfolioPage() {
     <section class="hero-artist">
       <div class="container hero-grid">
         <div class="stack-md">
-          <div class="eyebrow">Electronic Press Kit &bull; Live &amp; Studio Multi-Instrumentalist</div>
+          <div class="eyebrow">Multi-Instrumentalist &bull; Keyboards &bull; Bass &bull; Guitar &bull; Drums</div>
           <h1 class="hero-title" style="margin-bottom:4px">${esc(s.artist_name)}</h1>
-          <p style="margin:0;font-size:18px;color:var(--gold-bright);font-weight:500">${esc(s.epk_headline)}</p>
+          <p style="margin:0;font-size:18px;color:var(--gold-bright);font-weight:600">Live performances, studio sessions, and private events</p>
           <p style="margin:0;color:var(--ink-on-dark-muted)">${esc(s.epk_bio)}</p>
           <div class="row" style="gap:8px">
             ${INSTRUMENT_PROFILES.map((inst) => `
@@ -563,11 +588,10 @@ export function renderArtistPortfolioPage() {
             `).join("")}
           </div>
           <div class="row">
-            <a href="/book-music" data-nav="/book-music" class="btn btn-primary btn-lg">Book the Musician</a>
-            <a href="/book-ride" data-nav="/book-ride" class="btn btn-outline-gold">Need Event Black Car?</a>
+            <a href="/book-music" data-nav="/book-music" class="btn btn-primary btn-lg" id="artist-book-session-btn">Book a Session</a>
           </div>
           <div style="font-size:13px;color:var(--ink-on-dark-muted)">
-            <strong>Base:</strong> ${esc(s.epk_location)} &bull; <strong>Direct Music Desk:</strong> ${esc(s.phone_music)}
+            <strong>Base:</strong> ${esc(s.epk_location)} &bull; <strong>Direct:</strong> ${esc(s.phone_music)}
           </div>
         </div>
         <div class="artist-photo-frame">
@@ -581,10 +605,10 @@ export function renderArtistPortfolioPage() {
         <div class="row-between">
           <div>
             <div class="eyebrow">Four Instruments &bull; One Dedicated Professional</div>
-            <h2 class="section-title" style="color:#fff">Instruments Available for Live &amp; Studio Booking</h2>
-            <p class="section-subtitle" style="margin:0">Hire on any single instrument or as a versatile multi-instrumentalist / musical director for weddings, corporate galas, church &amp; gospel dates, band substitutions, and studio sessions.</p>
+            <h2 class="section-title" style="color:#fff">Instruments Available for Booking</h2>
+            <p class="section-subtitle" style="margin:0">Live performances, studio sessions, and private events across keyboards, bass guitar, lead guitar, and drums.</p>
           </div>
-          <a href="/book-music?instrument=multi_instrument" data-nav="/book-music?instrument=multi_instrument" class="btn btn-outline-gold">Book Multi-Instrument / MD</a>
+          <a href="/book-music" data-nav="/book-music" class="btn btn-outline-gold">Book a Session</a>
         </div>
         <div class="instrument-showcase-grid">${instrumentShowcaseHtml}</div>
       </div>
@@ -595,9 +619,9 @@ export function renderArtistPortfolioPage() {
         <div class="row-between">
           <div>
             <h2 class="section-title">Performance Reels, Audio Samples &amp; Press Kit</h2>
-            <p class="section-subtitle" style="margin:0">Filter recordings, live video clips, and press imagery by instrument — managed directly from the CRM Portfolio Editor.</p>
+            <p class="section-subtitle" style="margin:0">Audition recordings, live clips, and press imagery across keyboards, bass guitar, lead guitar, and drums.</p>
           </div>
-          <a href="/book-music" data-nav="/book-music" class="btn btn-dark">Request Availability &amp; Quote</a>
+          <a href="/book-music" data-nav="/book-music" class="btn btn-dark">Book a Session</a>
         </div>
 
         <div class="pill-group" role="tablist" aria-label="Filter Portfolio by Instrument">
@@ -657,10 +681,11 @@ export function renderMusicBookingPage() {
   const html = `
     <section class="hero-artist" style="padding:36px 0 42px">
       <div class="container-narrow stack-sm">
-        <div class="eyebrow">${esc(s.artist_name)} &bull; Direct Performance Booking</div>
-        <h1 class="hero-title" style="font-size:clamp(30px,4vw,44px);margin:0">Book the Musician</h1>
-        <p style="margin:0;color:var(--ink-on-dark-muted);font-size:15.5px">
-          Multi-instrumentalist available on <strong>Keyboards &amp; Piano</strong>, <strong>Bass Guitar</strong>, <strong>Lead Guitar</strong>, and <strong>Drums &amp; Percussion</strong> for live performances, band substitutions, studio sessions, rehearsals, weddings, and corporate events.
+        <div class="eyebrow">${esc(s.artist_name)} &bull; Multi-Instrumentalist Booking</div>
+        <h1 class="hero-title" style="font-size:clamp(30px,4vw,44px);margin:0">Book a Session</h1>
+        <p style="margin:4px 0 0;color:var(--gold-bright);font-weight:600;font-size:16px">Live performances, studio sessions, and private events</p>
+        <p style="margin:0;color:var(--ink-on-dark-muted);font-size:15px">
+          Available on <strong>Keyboards &amp; Piano</strong>, <strong>Bass Guitar</strong>, <strong>Lead Guitar</strong>, and <strong>Drums &amp; Percussion</strong> — submit your date and details with no account required.
         </p>
       </div>
     </section>
@@ -774,8 +799,8 @@ export function renderMusicBookingPage() {
           </div>
 
           <div class="row-between">
-            <a href="/artist" data-nav="/artist" style="font-size:14px">&larr; Back to Artist Portfolio &amp; Clips</a>
-            <button type="submit" class="btn btn-primary btn-lg" id="music-submit-btn">Submit Music Booking Inquiry</button>
+            <a href="/artist" data-nav="/artist" style="font-size:14px">&larr; Back to Daniel Clermond</a>
+            <button type="submit" class="btn btn-primary btn-lg" id="music-submit-btn">Book a Session</button>
           </div>
         </form>
       </div>
@@ -858,7 +883,7 @@ export function bindMusicBookingEvents() {
     } catch (err) {
       resultEl.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
       submitBtn.disabled = false;
-      submitBtn.textContent = "Submit Music Booking Inquiry";
+      submitBtn.textContent = "Book a Session";
     }
   });
 }
@@ -1095,9 +1120,9 @@ export async function renderRiderPortalPage() {
     `
     <section class="hero-dark" style="padding:40px 0 46px">
       <div class="container stack-sm">
-        <div class="eyebrow">${esc(s.company_name)} &bull; Rider &amp; Driver Hub</div>
+        <div class="eyebrow">${esc(s.company_name)} &bull; Rider Portal</div>
         <h1 class="hero-title" style="font-size:clamp(30px,4vw,44px);margin:0">Rider Portal &amp; Trip Lookup</h1>
-        <p style="margin:0;color:var(--ink-on-dark-muted);max-width:680px">Track your black car reservation, review your quote, download invoices, or sign into your personal Rider Dashboard. Chauffeurs can sign directly into the <a href="/crm" data-nav="/crm" style="color:var(--gold-bright);text-decoration:underline">Driver Portal</a>.</p>
+        <p style="margin:0;color:var(--ink-on-dark-muted);max-width:680px">Track your black car reservation, review your quote, download invoices, or sign into your personal Rider Dashboard.</p>
       </div>
     </section>
     <section class="section">

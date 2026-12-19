@@ -38,7 +38,7 @@ export function openBusinessCardModal() {
           </div>
           <div class="grid-2" style="gap:10px">
             <a href="/book-ride" data-vcard-nav="/book-ride" class="btn btn-dark btn-sm" style="border-color:rgba(255,255,255,0.2)">Book a Ride</a>
-            <a href="/artist" data-vcard-nav="/artist" class="btn btn-dark btn-sm" style="border-color:rgba(255,255,255,0.2)">Book the Musician</a>
+            <a href="/book-music" data-vcard-nav="/book-music" class="btn btn-dark btn-sm" style="border-color:rgba(255,255,255,0.2)">Book a Session</a>
           </div>
         </div>
 
@@ -73,27 +73,17 @@ export function openBusinessCardModal() {
 
 // ==================== 2. MOBILE BOTTOM NAVIGATION DOCK ====================
 export function renderMobileDock(activeRoute) {
+  const isMusic = activeRoute === "/artist" || activeRoute === "/book-music";
+  const isCar = !isMusic;
   return `
-    <nav class="mobile-dock" aria-label="Mobile Quick Navigation">
-      <a href="/" data-nav="/" class="mobile-dock-item ${activeRoute === "/" ? "active" : ""}">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
-        <span>Home</span>
-      </a>
-      <a href="/book-ride" data-nav="/book-ride" class="mobile-dock-item ${activeRoute === "/book-ride" ? "active" : ""}">
+    <nav class="mobile-dock" aria-label="Mobile Navigation">
+      <a href="/" data-nav="/" class="mobile-dock-item ${isCar ? "active" : ""}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
-        <span>Ride</span>
+        <span>Black Car</span>
       </a>
-      <a href="/artist" data-nav="/artist" class="mobile-dock-item ${activeRoute === "/artist" || activeRoute === "/book-music" ? "active" : ""}">
+      <a href="/artist" data-nav="/artist" class="mobile-dock-item ${isMusic ? "active" : ""}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        <span>Music</span>
-      </a>
-      <button type="button" class="mobile-dock-item" data-open-vcard="1">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 9h3M15 13h3M7 16c.8-1.3 3.2-1.3 4 0"/></svg>
-        <span>Save Card</span>
-      </button>
-      <a href="/crm" data-nav="/crm" class="mobile-dock-item ${activeRoute === "/crm" || activeRoute === "/demo" ? "active" : ""}">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-        <span>Portal</span>
+        <span>Daniel Clermond</span>
       </a>
     </nav>
   `;
