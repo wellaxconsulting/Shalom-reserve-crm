@@ -178,7 +178,7 @@ def seed_demo_data(db_path: Optional[Path] = None) -> None:
                 "[Sample EPK] Live & Session Multi-Instrumentalist",
                 "[Sample Content — Edit in CRM Settings] Expressive live and studio multi-instrumentalist performing on keyboards, 5-string bass guitar, lead guitar, and drums. Trusted for luxury weddings, corporate galas, touring band substitutions, rehearsals, and studio tracking with punctual white-glove professionalism.",
                 "[Sample Location] New York / Tri-State Metro",
-                "/assets/portfolio/press-hero.svg",
+                "/assets/daniel/daniel-press-portrait.jpg",
                 "[Sample Rider] Dedicated 20A stage power, stereo DI lines (keys/bass/guitar), monitor wedge or IEM feed, and 45-min load-in + 30-min soundcheck prior to doors.",
                 now_iso,
             ),
@@ -691,7 +691,7 @@ def _bootstrap_production_data(db_path: Optional[Path] = None) -> None:
                     'Live & Studio Multi-Instrumentalist',
                     'Versatile live and studio multi-instrumentalist performing on keyboards, bass guitar, lead guitar, and drums for weddings, corporate events, band substitutions, rehearsals, and studio sessions.',
                     'New York / Long Island Metro',
-                    '/assets/portfolio/press-hero.svg',
+                    '/assets/daniel/daniel-press-portrait.jpg',
                     'Clean stage power, balanced DI/monitor mix, and 45-minute setup + 30-minute soundcheck window.',
                     'shalomreserve.com', 'danielclermond.com', 0, ?
                 )""",
@@ -712,6 +712,40 @@ def _bootstrap_production_data(db_path: Optional[Path] = None) -> None:
                     """INSERT INTO quote_templates (name, booking_type, description, default_deposit_pct, items_json, is_active, created_at, updated_at)
                        VALUES (?, ?, ?, ?, ?, 1, ?, ?)""",
                     (name, btype, desc, dep_pct, json.dumps(items), now_iso, now_iso),
+                )
+
+        # 4. Seed Daniel Clermond's 7 Real Portfolio Photos in fresh production DBs
+        if conn.execute("SELECT COUNT(*) FROM portfolio_items").fetchone()[0] == 0:
+            real_photos = [
+                ("press", "photo", "Daniel Clermond — Official Artist Portrait", "Executive Press Photo",
+                 "Official promotional portrait for weddings, corporate galas, church engagements, and live concert billing.",
+                 "/assets/daniel/daniel-press-portrait.jpg", "/assets/daniel/daniel-press-portrait.jpg", "Official EPK", "Photo", 1, 1, 0, 1),
+                ("keyboards", "photo", "Yamaha Keyboards — Studio & Live Rig", "Keyboards & Piano",
+                 "Daniel Clermond performing on Yamaha keyboards with percussion accompaniment.",
+                 "/assets/daniel/daniel-keyboards.jpg", "/assets/daniel/daniel-keyboards.jpg", "Keyboards Showcase", "Photo", 1, 1, 0, 2),
+                ("bass_guitar", "photo", "Studio Bass Guitar Session Portrait", "Bass Guitar • Live & Tracking",
+                 "Groove-driven electric bass performance for live bands, receptions, gospel sets, and studio tracking.",
+                 "/assets/daniel/daniel-bass-guitar.jpg", "/assets/daniel/daniel-bass-guitar.jpg", "Studio Session", "Photo", 1, 1, 0, 3),
+                ("lead_guitar", "photo", "Studio Lead Guitar Showcase", "Lead Guitar • Jazz, Soul & Contemporary",
+                 "Expressive electric lead guitar tone for live stages, private events, and studio overdubs.",
+                 "/assets/daniel/daniel-lead-guitar.jpg", "/assets/daniel/daniel-lead-guitar.jpg", "Studio Session", "Photo", 1, 1, 0, 4),
+                ("drums", "photo", "Acoustic Drum Kit Studio Session", "Drums & Percussion",
+                 "Pocket-focused acoustic drumming for live bands, worship engagements, weddings, and studio sessions.",
+                 "/assets/daniel/daniel-drums.jpg", "/assets/daniel/daniel-drums.jpg", "Studio Session", "Photo", 1, 1, 0, 5),
+                ("keyboards", "photo", "Live Dual-Tier Yamaha MOX8 & Montage Performance", "Live Ensemble & Band Direction",
+                 "Performing live on dual Yamaha MOX8 and Montage keyboards alongside full band and percussion.",
+                 "/assets/daniel/daniel-live-band-keys.jpg", "/assets/daniel/daniel-live-band-keys.jpg", "Live Band Performance", "Photo", 1, 1, 0, 6),
+                ("keyboards", "photo", "Live Worship & Stage Yamaha Montage Set", "Live Performance • Keyboards",
+                 "Live stage performance on Yamaha Montage with percussionists.",
+                 "/assets/daniel/daniel-live-montage.jpg", "/assets/daniel/daniel-live-montage.jpg", "Live Stage", "Photo", 1, 0, 0, 7),
+            ]
+            for row in real_photos:
+                conn.execute(
+                    """INSERT INTO portfolio_items (
+                        instrument, media_type, title, subtitle, description, media_url, thumbnail_url,
+                        venue_or_context, duration_label, is_public, is_featured, is_sample, sort_order, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (*row, now_iso, now_iso),
                 )
 
         conn.execute("COMMIT")
