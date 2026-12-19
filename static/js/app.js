@@ -1,4 +1,4 @@
-import { api, navigate, state } from "./api.js";
+import { api, navigate, state } from "./api.js?v=20261219b";
 import {
   bindCustomerPortalEvents,
   bindHomeEvents,
@@ -13,16 +13,16 @@ import {
   renderQuickActionPage,
   renderRideBookingPage,
   renderRiderPortalPage,
-} from "./public-views.js";
-import { bindCrmEvents, bindCrmLoginEvents, renderCrmApp } from "./crm-views.js";
+} from "./public-views.js?v=20261219b";
+import { bindCrmEvents, bindCrmLoginEvents, renderCrmApp } from "./crm-views.js?v=20261219b";
 import {
   bindDemoHubEvents,
   bindTutorialsEvents,
   renderDemoHubPage,
   renderTutorialsPage,
   stopTutorialPlayer,
-} from "./demo-tutorials-views.js";
-import { mountAiConciergeWidget, openBusinessCardModal } from "./widgets.js";
+} from "./demo-tutorials-views.js?v=20261219b";
+import { mountAiConciergeWidget, openBusinessCardModal } from "./widgets.js?v=20261219b";
 
 async function renderRoute() {
   stopTutorialPlayer();

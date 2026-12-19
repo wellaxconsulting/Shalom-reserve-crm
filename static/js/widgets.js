@@ -1,4 +1,4 @@
-import { api, esc, navigate, state, toast } from "./api.js";
+import { api, esc, navigate, state, toast } from "./api.js?v=20261219b";
 
 // ==================== 1. QR DIGITAL BUSINESS CARD POPUP ====================
 export function openBusinessCardModal() {

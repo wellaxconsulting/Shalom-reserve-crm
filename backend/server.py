@@ -263,19 +263,44 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def _serve_static_or_spa(self, path: str) -> None:
         static_root = Settings.STATIC_DIR
+        # Map legacy sample SVG paths to Daniel Clermond's real photography so cached tabs never show placeholder SVGs
+        legacy_photo_map = {
+            "/assets/portfolio/inst-keyboards.svg": "assets/daniel/daniel-keyboards.jpg",
+            "/assets/portfolio/inst-bass.svg": "assets/daniel/daniel-bass-guitar.jpg",
+            "/assets/portfolio/inst-lead-guitar.svg": "assets/daniel/daniel-lead-guitar.jpg",
+            "/assets/portfolio/inst-drums.svg": "assets/daniel/daniel-drums.jpg",
+            "/assets/portfolio/press-hero.svg": "assets/daniel/daniel-press-portrait.jpg",
+        }
+        mapped_rel = legacy_photo_map.get(path)
+        if mapped_rel:
+            mapped_file = (static_root / mapped_rel).resolve()
+            if str(mapped_file).startswith(str(static_root)) and mapped_file.is_file():
+                self._send_bytes(
+                    200,
+                    mapped_file.read_bytes(),
+                    "image/jpeg",
+                    [("Cache-Control", "no-cache, must-revalidate")],
+                )
+                return
+
         rel = path.lstrip("/")
         if rel:
             candidate = (static_root / rel).resolve()
             if str(candidate).startswith(str(static_root)) and candidate.is_file():
                 ctype, _ = mimetypes.guess_type(str(candidate))
-                self._send_bytes(200, candidate.read_bytes(), ctype or "application/octet-stream")
+                ext = candidate.suffix.lower()
+                if ext in (".html", ".js", ".css", ".json"):
+                    cache_hdr = ("Cache-Control", "no-cache, must-revalidate")
+                else:
+                    cache_hdr = ("Cache-Control", "public, max-age=3600")
+                self._send_bytes(200, candidate.read_bytes(), ctype or "application/octet-stream", [cache_hdr])
                 return
         # SPA Fallback: serve index.html for /, /book-ride, /artist, /book-music, /booking/*, /quick-action/*, /crm*
         index_file = static_root / "index.html"
         if not index_file.exists():
-            self._send_bytes(200, b"<h1>Shalom Reserve CRM</h1>", "text/html; charset=utf-8")
+            self._send_bytes(200, b"<h1>Shalom Reserve CRM</h1>", "text/html; charset=utf-8", [("Cache-Control", "no-cache, must-revalidate")])
             return
-        self._send_bytes(200, index_file.read_bytes(), "text/html; charset=utf-8")
+        self._send_bytes(200, index_file.read_bytes(), "text/html; charset=utf-8", [("Cache-Control", "no-cache, must-revalidate")])
 
     # ---------- API Router ----------
     def _handle_api(self, method: str, path: str, q: Dict[str, str]) -> None:

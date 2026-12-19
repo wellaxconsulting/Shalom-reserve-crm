@@ -1,5 +1,5 @@
-import { api, badge, esc, formatInstrument, money, navigate, state, statusLabel, toast } from "./api.js";
-import { openBookingDrawer } from "./crm-booking-drawer.js";
+import { api, badge, esc, formatInstrument, money, navigate, state, statusLabel, toast } from "./api.js?v=20261219b";
+import { openBookingDrawer } from "./crm-booking-drawer.js?v=20261219b";
 
 // ==================== LOGIN VIEW ====================
 export function renderCrmLoginPage() {

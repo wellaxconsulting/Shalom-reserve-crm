@@ -1,5 +1,5 @@
-import { api, badge, esc, formatInstrument, money, navigate, newIdempotencyKey, state, statusLabel, toast } from "./api.js";
-import { renderMobileDock } from "./widgets.js";
+import { api, badge, esc, formatInstrument, money, navigate, newIdempotencyKey, state, statusLabel, toast } from "./api.js?v=20261219b";
+import { renderMobileDock } from "./widgets.js?v=20261219b";
 
 const INSTRUMENT_PROFILES = [
   {

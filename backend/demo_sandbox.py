@@ -103,6 +103,9 @@ def ensure_demo_sandbox(reset: bool = False) -> Path:
             raise
         finally:
             conn.close()
+    else:
+        # Keep existing demo_sandbox.db synced with latest migrations (e.g. Daniel's real photos)
+        run_migrations(demo_path)
     return demo_path
 
 

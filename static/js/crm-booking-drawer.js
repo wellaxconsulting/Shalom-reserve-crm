@@ -1,4 +1,4 @@
-import { api, badge, esc, formatInstrument, money, resolveApiPath, statusLabel, toast } from "./api.js";
+import { api, badge, esc, formatInstrument, money, resolveApiPath, statusLabel, toast } from "./api.js?v=20261219b";
 
 const RIDE_STATUSES = [
   "new_request", "quoted", "confirmed", "driver_assigned", "in_progress", "completed", "cancelled", "declined",

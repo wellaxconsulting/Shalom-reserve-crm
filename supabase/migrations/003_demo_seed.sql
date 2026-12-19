@@ -29,7 +29,7 @@ INSERT INTO public.business_settings (
   '[Sample Bio] Versatile Session & Live Multi-Instrumentalist',
   '[Sample Content — Edit in CRM Settings] Touring and studio multi-instrumentalist fluent across keyboards, 5-string bass guitar, lead guitar, and acoustic/hybrid drums. Available for weddings, corporate galas, church & gospel engagements, band substitutions, rehearsals, and studio tracking.',
   '[Sample Location] New York / Tri-State Metro',
-  '/assets/portfolio/press-hero.svg',
+  '/assets/daniel/daniel-press-portrait.jpg',
   '[Sample Technical Rider] Clean power at stage position, balanced stereo DI (keys/bass/guitar), dedicated monitor mix or IEM feed, and 45-minute setup + 30-minute soundcheck window.',
   TRUE
 ) ON CONFLICT (id) DO NOTHING;
