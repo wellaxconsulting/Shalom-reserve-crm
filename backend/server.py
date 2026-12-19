@@ -101,7 +101,8 @@ class AppHandler(BaseHTTPRequestHandler):
             for k, v in extra_headers:
                 self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(body)
+        if getattr(self, "command", "GET") != "HEAD":
+            self.wfile.write(body)
 
     def _send_json(self, status: int, data: Any, extra_headers: Optional[List[Tuple[str, str]]] = None) -> None:
         raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -188,6 +189,9 @@ class AppHandler(BaseHTTPRequestHandler):
         return user
 
     # ---------- HTTP Verbs ----------
+    def do_HEAD(self) -> None:
+        self._dispatch("GET")
+
     def do_GET(self) -> None:
         self._dispatch("GET")
 
