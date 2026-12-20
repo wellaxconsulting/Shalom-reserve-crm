@@ -1,0 +1,29 @@
+name: MongoDB migration rehearsal
+on:
+  push:
+    branches: [mongodb-migration-rehearsal]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 127.0.0.1:27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r scripts/mongodb-rehearsal-requirements.txt
+      - run: python -m unittest discover -s tests -v
+        env:
+          SHALOM_TEST_MONGODB_URI: mongodb://127.0.0.1:27017
